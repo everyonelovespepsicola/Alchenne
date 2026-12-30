@@ -115,6 +115,12 @@ class _SplashScreenState extends State<SplashScreen> {
     precacheImage(bg2, context);
     precacheImage(bg3, context);
     precacheImage(bg4, context);
+    precacheImage(
+        const AssetImage("assets/bg/background_khajiit.jpg"), context);
+    precacheImage(
+        const AssetImage("assets/bg/background_fishing.jpg"), context);
+    precacheImage(
+        const AssetImage("assets/bg/background_oblivion.jpg"), context);
   }
 
   @override

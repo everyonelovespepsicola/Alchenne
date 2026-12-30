@@ -10,6 +10,7 @@ class Ingredientes {
   AryEffect primaryEffect;
   AryEffect quaternaryEffect;
   AryEffect secondaryEffect;
+  String? source;
   AryEffect tertiaryEffect;
   String title;
   String url;
@@ -20,6 +21,7 @@ class Ingredientes {
     required this.primaryEffect,
     required this.quaternaryEffect,
     required this.secondaryEffect,
+    this.source,
     required this.tertiaryEffect,
     required this.title,
     required this.url,
@@ -31,6 +33,7 @@ class Ingredientes {
         primaryEffect: AryEffect.fromJson(json["primaryEffect"]),
         quaternaryEffect: AryEffect.fromJson(json["quaternaryEffect"]),
         secondaryEffect: AryEffect.fromJson(json["secondaryEffect"]),
+        source: json["source"] as String?,
         tertiaryEffect: AryEffect.fromJson(json["tertiaryEffect"]),
         title: (json["title"] ?? "") as String,
         url: (json["url"] ?? "") as String,
@@ -42,6 +45,7 @@ class Ingredientes {
         "primaryEffect": primaryEffect.toJson(),
         "quaternaryEffect": quaternaryEffect.toJson(),
         "secondaryEffect": secondaryEffect.toJson(),
+        if (source != null) "source": source,
         "tertiaryEffect": tertiaryEffect.toJson(),
         "title": title,
         "url": url,

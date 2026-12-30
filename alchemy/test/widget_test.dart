@@ -14,10 +14,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('All ingredient effects resolve to valid effects and icons (including Paralyze)', () {
+  test('All 185 ingredient effects resolve to valid effects and icons (including Paralyze and AE)', () {
     final vm = HomeViewModel();
-    expect(vm.ingredientes.length, 111);
-    expect(vm.efeitos.length, 55);
+    expect(vm.ingredientes.length, 185);
+    expect(vm.efeitos.length, 60);
 
     for (final ing in vm.ingredientes) {
       final effects = [
@@ -161,5 +161,67 @@ void main() {
 
     expect(find.text('Skyrim: Alchenne'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('Potion Maker brews AE effects like Cure Poison and Spell Absorption', () {
+    final vm = HomeViewModel();
+    final ambrosia = vm.ingredientes.firstWhere((e) => e.title == 'Ambrosia');
+    final bittergreen =
+        vm.ingredientes.firstWhere((e) => e.title == 'Bittergreen Petals');
+
+    vm.updatePotionIngredients(1, ambrosia);
+    vm.updatePotionIngredients(2, bittergreen);
+    vm.updatePotionIngredients(3, null);
+    vm.updatePossiblePotions();
+
+    expect(
+      vm.possiblePotions.any(
+          (entry) => entry[0].title == 'Cure Poison' && entry[1] == '[1] [2]'),
+      isTrue,
+    );
+  });
+
+  testWidgets('Rare Curios ingredient shows Khajiit Caravan banner',
+      (WidgetTester tester) async {
+    final vm = HomeViewModel();
+    final alocasiaIdx =
+        vm.ingredientes.indexWhere((e) => e.title == 'Alocasia Fruit');
+    vm.changeItem(vm.ingredientes[alocasiaIdx]);
+    vm.getInfoI(alocasiaIdx);
+
+    final dummyBgs = <dynamic>[
+      const AssetImage('assets/bg/b4_1.jpg'),
+      const AssetImage('assets/bg/b4_2.jpg'),
+      const AssetImage('assets/bg/b4_3.jpg'),
+      const AssetImage('assets/bg/b4_4.jpg'),
+      Container(),
+      true,
+    ];
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<HomeViewModel>.value(
+        value: vm,
+        child: MaterialApp(
+          theme: ThemeData(
+            primaryColor: const Color(0xFF262b2f),
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(color: Color(0xFFfddfc0)),
+            ),
+          ),
+          home: IngredientInfo(dummyBgs),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Alocasia Fruit'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName ==
+              'assets/bg/background_khajiit.jpg'),
+      findsOneWidget,
+    );
   });
 }

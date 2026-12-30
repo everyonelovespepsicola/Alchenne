@@ -15,6 +15,28 @@ class IngredientInfo extends StatelessWidget {
 
   final List<dynamic> bgs;
 
+  Widget _buildHeaderBackground(String? source) {
+    switch (source) {
+      case "khajiit":
+        return Image.asset(
+          "assets/bg/background_khajiit.jpg",
+          fit: BoxFit.cover,
+        );
+      case "fishing":
+        return Image.asset(
+          "assets/bg/background_fishing.jpg",
+          fit: BoxFit.cover,
+        );
+      case "oblivion":
+        return Image.asset(
+          "assets/bg/background_oblivion.jpg",
+          fit: BoxFit.cover,
+        );
+      default:
+        return bgs[4];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
@@ -69,7 +91,8 @@ class IngredientInfo extends StatelessWidget {
                                 color: accentTextColor,
                               ),
                             ),
-                            child: bgs[4]),
+                            child: _buildHeaderBackground(
+                                currentIngredient.source)),
                       ),
                       Center(
                         child: Container(
