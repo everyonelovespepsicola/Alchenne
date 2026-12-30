@@ -26,7 +26,6 @@ class IngredientInfo extends StatelessWidget {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final headerHeight = math.max(190.0, math.min(screenHeight / 3, 280.0));
     final avatarSize = math.min(headerHeight * 0.6, 160.0);
-    final effectCols = screenWidth >= 760 ? 4 : 2;
 
     return Scaffold(
       appBar: AppBar(
@@ -99,12 +98,14 @@ class IngredientInfo extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: 960),
                     child: Column(
                       children: <Widget>[
-                        GridView.count(
-                          shrinkWrap: true,
-                          crossAxisCount: effectCols,
-                          childAspectRatio: 3,
-                          physics: NeverScrollableScrollPhysics(),
-                          children: List.generate(
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: 540),
+                          child: GridView.count(
+                            shrinkWrap: true,
+                            crossAxisCount: 2,
+                            childAspectRatio: 3,
+                            physics: NeverScrollableScrollPhysics(),
+                            children: List.generate(
                             effects.length,
                             (int index) => Stack(
                               children: <Widget>[
@@ -168,6 +169,7 @@ class IngredientInfo extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
                         ),
                         Padding(
                           padding: EdgeInsets.all(10),
