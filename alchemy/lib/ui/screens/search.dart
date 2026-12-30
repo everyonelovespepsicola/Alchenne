@@ -4,6 +4,7 @@ import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/ui/values/responsive.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
+import 'package:alchemy/ui/widgets/search_result_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -54,12 +55,39 @@ class SearchScreen extends SearchDelegate {
     return buildSuggestions(context);
   }
 
+  void _openItem(BuildContext context, HomeViewModel vm, dynamic item) {
+    if (item is Ingredientes) {
+      vm.changeItem(item);
+      vm.updateRecentes(item, true);
+      vm.nulifyCurrentInfo();
+      vm.fecharInfos();
+      vm.getInfoI(item.title);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => IngredientInfo(bgs),
+        ),
+      );
+    } else if (item is Efeitos) {
+      vm.changeItem2(item);
+      vm.updateRecentes(item, true);
+      vm.nulifyCurrentInfo2();
+      vm.getInfoE(item.title);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EffectInfo(bgs),
+        ),
+      );
+    }
+  }
+
   @override
   Widget buildSuggestions(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
     final upperQuery = query.toUpperCase();
-    final fontSize = uiFont(context, 0.05);
+    final headerFont = uiFont(context, 0.044);
 
     List<dynamic> results = [""];
     for (var item in homeViewModel.ingredientsEffects) {
@@ -74,7 +102,7 @@ class SearchScreen extends SearchDelegate {
 
     Widget centered(Widget child) => Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 860),
             child: child,
           ),
         );
@@ -84,7 +112,7 @@ class SearchScreen extends SearchDelegate {
             ? Center(
                 child: Text(
                   "Search for ingredients and effects",
-                  style: TextStyle(fontSize: fontSize),
+                  style: TextStyle(fontSize: uiFont(context, 0.05)),
                 ),
               )
             : centered(
@@ -93,8 +121,8 @@ class SearchScreen extends SearchDelegate {
                   child: ListView.separated(
                     separatorBuilder: (BuildContext context, int index) =>
                         Divider(
-                      color: Colors.black,
-                      height: 2,
+                      color: Colors.white12,
+                      height: 1,
                     ),
                     itemCount: homeViewModel.recentes.length + 1,
                     itemBuilder: (BuildContext context, int i) {
@@ -119,90 +147,50 @@ class SearchScreen extends SearchDelegate {
                       return i == 0
                           ? Padding(
                               padding: EdgeInsets.only(bottom: 5),
-                              child: Opacity(
-                                opacity: 0.7,
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Container(
-                                      height: 34,
-                                      child: TextButton(
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        onPressed: () =>
-                                            homeViewModel.clearRecentes(),
-                                        child: Text(
-                                          "clear all",
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontSize: fontSize,
-                                          ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(
+                                    height: 34,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      onPressed: () =>
+                                          homeViewModel.clearRecentes(),
+                                      child: Text(
+                                        "clear all",
+                                        style: TextStyle(
+                                          color:
+                                              accentTextColor.withOpacity(0.75),
+                                          fontSize: headerFont,
                                         ),
                                       ),
                                     ),
-                                    Text(
-                                      "recent searches",
-                                      textAlign: TextAlign.end,
-                                      style: TextStyle(fontSize: fontSize),
+                                  ),
+                                  Text(
+                                    "recent searches",
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      color: accentTextColor.withOpacity(0.75),
+                                      fontSize: headerFont,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             )
-                          : Row(
-                              children: [
-                                Expanded(
-                                  child: TextButton(
-                                    child: Text(
-                                      item.title,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: accentTextColor,
-                                        fontSize: fontSize,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      if (item is Ingredientes) {
-                                        homeViewModel.changeItem(item);
-                                        homeViewModel.updateRecentes(
-                                            item, true);
-                                        homeViewModel.nulifyCurrentInfo();
-                                        homeViewModel.fecharInfos();
-                                        homeViewModel.getInfoI(item.title);
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                IngredientInfo(bgs),
-                                          ),
-                                        );
-                                      } else if (item is Efeitos) {
-                                        homeViewModel.changeItem2(item);
-                                        homeViewModel.updateRecentes(
-                                            item, true);
-                                        homeViewModel.nulifyCurrentInfo2();
-                                        homeViewModel.getInfoE(item.title);
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                EffectInfo(bgs),
-                                          ),
-                                        );
-                                      }
-                                    },
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: Icon(Icons.clear),
-                                  iconSize: 22,
-                                  color: Colors.black,
-                                  onPressed: (() =>
-                                      homeViewModel.updateRecentes(item, false)),
-                                )
-                              ],
+                          : SearchResultTile(
+                              item: item,
+                              onTap: () =>
+                                  _openItem(context, homeViewModel, item),
+                              trailing: IconButton(
+                                icon: Icon(Icons.clear),
+                                iconSize: 20,
+                                color: accentTextColor.withOpacity(0.7),
+                                onPressed: () =>
+                                    homeViewModel.updateRecentes(item, false),
+                              ),
                             );
                     },
                   ),
@@ -213,59 +201,28 @@ class SearchScreen extends SearchDelegate {
               padding: EdgeInsets.all(10),
               child: ListView.separated(
                 separatorBuilder: (BuildContext context, int index) => Divider(
-                  color: Colors.black,
-                  height: 2,
+                  color: Colors.white12,
+                  height: 1,
                 ),
                 itemCount: results.length + 1,
                 itemBuilder: (BuildContext context, int i) => i == 0
                     ? Padding(
                         padding: EdgeInsets.only(bottom: 5),
-                        child: Opacity(
-                          opacity: 0.7,
-                          child: Text(
-                            (results.length - 1).toString() + " results",
-                            textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: fontSize),
+                        child: Text(
+                          "${results.length - 1} results",
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: accentTextColor.withOpacity(0.75),
+                            fontSize: headerFont,
                           ),
                         ),
                       )
                     : i == results.length
-                        ? Text("")
-                        : TextButton(
-                            child: Text(
-                              results[i].title,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: accentTextColor,
-                                fontSize: fontSize,
-                              ),
-                            ),
-                            onPressed: () {
-                              if (results[i] is Ingredientes) {
-                                homeViewModel.changeItem(results[i]);
-                                homeViewModel.updateRecentes(results[i], true);
-                                homeViewModel.nulifyCurrentInfo();
-                                homeViewModel.fecharInfos();
-                                homeViewModel.getInfoI(results[i].title);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => IngredientInfo(bgs),
-                                  ),
-                                );
-                              } else if (results[i] is Efeitos) {
-                                homeViewModel.changeItem2(results[i]);
-                                homeViewModel.updateRecentes(results[i], true);
-                                homeViewModel.nulifyCurrentInfo2();
-                                homeViewModel.getInfoE(results[i].title);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => EffectInfo(bgs),
-                                  ),
-                                );
-                              }
-                            },
+                        ? SizedBox(height: 12)
+                        : SearchResultTile(
+                            item: results[i],
+                            onTap: () =>
+                                _openItem(context, homeViewModel, results[i]),
                           ),
               ),
             ),

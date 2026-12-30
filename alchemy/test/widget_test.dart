@@ -3,6 +3,7 @@ import 'package:alchemy/ui/screens/home.dart';
 import 'package:alchemy/ui/screens/ingredients.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
+import 'package:alchemy/ui/widgets/search_result_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -260,6 +261,51 @@ void main() {
 
       expect(find.text('Abecean Longfin'), findsOneWidget);
       expect(find.text('Weakness to Frost'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    }
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('SearchResultTile displays icon and 4 effects for ingredients and info for effects',
+      (WidgetTester tester) async {
+    final vm = HomeViewModel();
+    final briar = vm.ingredientes.firstWhere((e) => e.title == 'Briar Heart');
+    final paralysis = vm.efeitos.firstWhere((e) => e.title == 'Paralysis');
+
+    for (final size in [const Size(390, 844), const Size(1280, 800)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<HomeViewModel>.value(
+          value: vm,
+          child: MaterialApp(
+            theme: ThemeData(
+              primaryColor: const Color(0xFF262b2f),
+              textTheme: const TextTheme(
+                bodyMedium: TextStyle(color: Color(0xFFfddfc0)),
+              ),
+            ),
+            home: Scaffold(
+              body: Column(
+                children: [
+                  SearchResultTile(item: briar, onTap: () {}),
+                  SearchResultTile(item: paralysis, onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Briar Heart'), findsOneWidget);
+      expect(find.text('Paralyze'), findsOneWidget);
+      expect(find.text('Restore Magicka'), findsOneWidget);
+      expect(find.text('Paralysis'), findsOneWidget);
+      expect(find.text('${paralysis.ingredients.length} ingredients'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
 

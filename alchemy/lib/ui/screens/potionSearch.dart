@@ -1,5 +1,6 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/ui/values/responsive.dart';
+import 'package:alchemy/ui/widgets/search_result_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -54,7 +55,7 @@ class PotionSearchScreen extends SearchDelegate {
   Widget buildSuggestions(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
-    final fontSize = uiFont(context, 0.05);
+    final headerFont = uiFont(context, 0.044);
 
     List<dynamic> results = [""];
     for (var item in homeViewModel.ingredientes) {
@@ -64,39 +65,32 @@ class PotionSearchScreen extends SearchDelegate {
     }
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 720),
+        constraints: BoxConstraints(maxWidth: 860),
         child: Padding(
           padding: EdgeInsets.all(10),
           child: ListView.separated(
             separatorBuilder: (BuildContext context, int index) => Divider(
-              color: Colors.black,
-              height: 2,
+              color: Colors.white12,
+              height: 1,
             ),
             itemCount: results.length + 1,
             itemBuilder: (BuildContext context, int i) => i == 0
                 ? Padding(
                     padding: EdgeInsets.only(bottom: 5),
-                    child: Opacity(
-                      opacity: 0.7,
-                      child: Text(
-                        (results.length - 1).toString() + " results",
-                        textAlign: TextAlign.end,
-                        style: TextStyle(fontSize: fontSize),
+                    child: Text(
+                      "${results.length - 1} results",
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        color: accentTextColor.withOpacity(0.75),
+                        fontSize: headerFont,
                       ),
                     ),
                   )
                 : i == results.length
-                    ? Text("")
-                    : TextButton(
-                        child: Text(
-                          results[i].title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: accentTextColor,
-                            fontSize: fontSize,
-                          ),
-                        ),
-                        onPressed: () {
+                    ? SizedBox(height: 12)
+                    : SearchResultTile(
+                        item: results[i],
+                        onTap: () {
                           homeViewModel.updatePotionIngredients(
                               slot, results[i]);
                           homeViewModel.updatePossiblePotions();
