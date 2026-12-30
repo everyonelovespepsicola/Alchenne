@@ -246,7 +246,7 @@ class HomeViewModel extends BaseViewModel {
   }
 
   void updateContainerHeight(double height) {
-    if (heightOfItem == null) {
+    if (height > 0 && heightOfItem != height) {
       heightOfItem = height;
       notifyListeners();
     }
@@ -368,14 +368,16 @@ class HomeViewModel extends BaseViewModel {
     return false;
   }
 
-  void getPosition(int index, String tab, ScrollController c) {
+  void getPosition(int index, String tab, ScrollController c,
+      {int crossAxisCount = 2}) {
     if (!c.hasClients) return;
     final itemHeight = heightOfItem;
     if (itemHeight == null) return;
+    final cols = crossAxisCount < 1 ? 1 : crossAxisCount;
 
     final letter = String.fromCharCode(65 + index);
     void jumpClamped(int listIndex, void Function(int) updater) {
-      final rawOffset = (listIndex ~/ 2).toDouble() * (itemHeight + 20);
+      final rawOffset = (listIndex ~/ cols).toDouble() * (itemHeight + 20);
       final clamped = rawOffset.clamp(0.0, c.position.maxScrollExtent);
       c.jumpTo(clamped);
       updater(index);

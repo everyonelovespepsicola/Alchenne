@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/ui/screens/potionSearch.dart';
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,211 +14,248 @@ class PotionTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final cursorColor = Theme.of(context).textSelectionTheme.cursorColor ??
         Theme.of(context).textTheme.bodyMedium!.color!;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final flaskHeight = math.max(130.0, math.min(screenHeight * 0.28, 220.0));
+    final verticalPad = math.min(screenHeight * 0.028, 24.0);
 
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
           image: bgs[3],
           alignment: Alignment.center,
-          fit: BoxFit.fill,
+          fit: BoxFit.cover,
         ),
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: MediaQuery.of(context).size.height * 0.028,
-          horizontal: 10,
-        ),
-        child: Stack(
-          children: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: <Widget>[
-                ILine(type: "2"),
-                ILine(type: "3"),
-                ILine(type: "4")
-              ],
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 640),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: verticalPad,
+              horizontal: 12,
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  height: MediaQuery.of(context).size.height * 0.28,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withOpacity(0.9),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: Colors.black),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Expanded(
-                        flex: 5,
-                        child: Image.asset(
-                          "assets/flask.png",
-                        ),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: Text(
-                          "Potion Maker",
-                          style: TextStyle(
-                            fontSize: MediaQuery.of(context).size.width *
-                                0.044 /
-                                textScale,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: <Widget>[
-                    ILine(type: "1"),
-                    ILine(type: "1"),
-                    ILine(type: "1")
-                  ],
-                ),
-                Stack(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final contentWidth = constraints.maxWidth;
+                final slotSize =
+                    math.min(contentWidth * 0.25, 130.0).toDouble();
+
+                return Stack(
                   children: <Widget>[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: <Widget>[
-                        homeViewModel.potionIngredients[0] == null
-                            ? IngredientSquare(slot: 1)
-                            : ChosenIngredientSquare(slot: 1),
-                        homeViewModel.potionIngredients[1] == null
-                            ? IngredientSquare(slot: 2)
-                            : ChosenIngredientSquare(slot: 2),
-                        homeViewModel.potionIngredients[2] == null
-                            ? IngredientSquare(slot: 3)
-                            : ChosenIngredientSquare(slot: 3),
+                        ILine(
+                          type: "2",
+                          slotSize: slotSize,
+                          topOffset: flaskHeight * 0.54,
+                        ),
+                        ILine(
+                          type: "3",
+                          slotSize: slotSize,
+                          topOffset: flaskHeight * 0.54,
+                        ),
+                        ILine(
+                          type: "4",
+                          slotSize: slotSize,
+                          topOffset: flaskHeight * 0.54,
+                        ),
                       ],
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: <Widget>[
-                        ButtonSquare(slot: 1),
-                        ButtonSquare(slot: 2),
-                        ButtonSquare(slot: 3),
-                      ],
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    margin: EdgeInsets.only(top: 15),
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.9),
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: Colors.black),
-                    ),
-                    child: Column(
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Container(
-                          padding: EdgeInsets.symmetric(vertical: 3),
-                          alignment: Alignment.center,
+                          height: flaskHeight,
+                          padding: EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
+                            color:
+                                Theme.of(context).primaryColor.withOpacity(0.9),
                             borderRadius: BorderRadius.circular(15),
-                            color: Colors.black.withOpacity(0.3),
+                            border: Border.all(color: Colors.black),
                           ),
-                          child: Text(
-                            "Results (${homeViewModel.possiblePotions.length})",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: MediaQuery.of(context).size.width *
-                                  0.044 /
-                                  textScale,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        homeViewModel.possiblePotions.isEmpty
-                            ? Container()
-                            : Expanded(
-                                child: ListView.separated(
-                                  shrinkWrap: true,
-                                  separatorBuilder:
-                                      (BuildContext context, int index) =>
-                                          Divider(
-                                    color: Colors.black,
-                                    height: 1,
-                                  ),
-                                  itemCount:
-                                      homeViewModel.possiblePotions.length,
-                                  itemBuilder: (BuildContext context, int i) =>
-                                      SizedBox(
-                                    height: MediaQuery.of(context).size.height *
-                                        0.055,
-                                    child: TextButton(
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: <Widget>[
-                                          Flexible(
-                                            child: Text(
-                                              homeViewModel
-                                                  .possiblePotions[i][0].title,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: cursorColor,
-                                                fontSize: MediaQuery.of(context)
-                                                        .size
-                                                        .width *
-                                                    0.045 /
-                                                    textScale,
-                                              ),
-                                            ),
-                                          ),
-                                          Text(
-                                            " " +
-                                                homeViewModel.possiblePotions[i]
-                                                    [1],
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.03 /
-                                                  textScale,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                      onPressed: () {
-                                        homeViewModel.changeItem2(homeViewModel
-                                            .possiblePotions[i][0]);
-                                        homeViewModel.nulifyCurrentInfo2();
-                                        homeViewModel.getInfoE(homeViewModel
-                                            .possiblePotions[i][0].title);
-
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                EffectInfo(bgs),
-                                          ),
-                                        );
-                                      },
-                                    ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Expanded(
+                                flex: 5,
+                                child: Image.asset("assets/flask.png"),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  "Potion Maker",
+                                  style: TextStyle(
+                                    fontSize: uiFont(context, 0.044),
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: <Widget>[
+                            ILine(type: "1", slotSize: slotSize, topOffset: 0),
+                            ILine(type: "1", slotSize: slotSize, topOffset: 0),
+                            ILine(type: "1", slotSize: slotSize, topOffset: 0),
+                          ],
+                        ),
+                        Stack(
+                          children: <Widget>[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: <Widget>[
+                                homeViewModel.potionIngredients[0] == null
+                                    ? IngredientSquare(
+                                        slot: 1, size: slotSize)
+                                    : ChosenIngredientSquare(
+                                        slot: 1, size: slotSize),
+                                homeViewModel.potionIngredients[1] == null
+                                    ? IngredientSquare(
+                                        slot: 2, size: slotSize)
+                                    : ChosenIngredientSquare(
+                                        slot: 2, size: slotSize),
+                                homeViewModel.potionIngredients[2] == null
+                                    ? IngredientSquare(
+                                        slot: 3, size: slotSize)
+                                    : ChosenIngredientSquare(
+                                        slot: 3, size: slotSize),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: <Widget>[
+                                ButtonSquare(slot: 1, size: slotSize),
+                                ButtonSquare(slot: 2, size: slotSize),
+                                ButtonSquare(slot: 3, size: slotSize),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Expanded(
+                          child: Container(
+                            width: double.infinity,
+                            margin: EdgeInsets.only(top: 15),
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .primaryColor
+                                  .withOpacity(0.9),
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(color: Colors.black),
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                Container(
+                                  padding: EdgeInsets.symmetric(vertical: 3),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: Colors.black.withOpacity(0.3),
+                                  ),
+                                  child: Text(
+                                    "Results (${homeViewModel.possiblePotions.length})",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: uiFont(context, 0.044),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 5),
+                                homeViewModel.possiblePotions.isEmpty
+                                    ? Container()
+                                    : Expanded(
+                                        child: ListView.separated(
+                                          shrinkWrap: true,
+                                          separatorBuilder: (BuildContext
+                                                      context,
+                                                  int index) =>
+                                              Divider(
+                                            color: Colors.black,
+                                            height: 1,
+                                          ),
+                                          itemCount: homeViewModel
+                                              .possiblePotions.length,
+                                          itemBuilder:
+                                              (BuildContext context, int i) =>
+                                                  SizedBox(
+                                            height: math.max(
+                                                44.0,
+                                                math.min(
+                                                    screenHeight * 0.055,
+                                                    52.0)),
+                                            child: TextButton(
+                                              style: TextButton.styleFrom(
+                                                padding: EdgeInsets.zero,
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: <Widget>[
+                                                  Flexible(
+                                                    child: Text(
+                                                      homeViewModel
+                                                          .possiblePotions[i][0]
+                                                          .title,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: cursorColor,
+                                                        fontSize: uiFont(
+                                                            context, 0.045),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    " " +
+                                                        homeViewModel
+                                                            .possiblePotions[i]
+                                                                [1],
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: uiFont(
+                                                          context, 0.03),
+                                                    ),
+                                                  )
+                                                ],
+                                              ),
+                                              onPressed: () {
+                                                homeViewModel.changeItem2(
+                                                    homeViewModel
+                                                        .possiblePotions[i][0]);
+                                                homeViewModel
+                                                    .nulifyCurrentInfo2();
+                                                homeViewModel.getInfoE(
+                                                    homeViewModel
+                                                        .possiblePotions[i][0]
+                                                        .title);
+
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        EffectInfo(bgs),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -224,18 +264,18 @@ class PotionTab extends StatelessWidget {
 
 class ChosenIngredientSquare extends StatelessWidget {
   final int slot;
-  ChosenIngredientSquare({required this.slot});
+  final double size;
+  ChosenIngredientSquare({required this.slot, required this.size});
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final ing = homeViewModel.potionIngredients[slot - 1]!;
 
     return Container(
       alignment: Alignment.center,
-      width: MediaQuery.of(context).size.width * 0.25,
-      height: MediaQuery.of(context).size.width * 0.25,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: Theme.of(context).primaryColor.withOpacity(0.9),
         borderRadius: BorderRadius.circular(15),
@@ -263,9 +303,10 @@ class ChosenIngredientSquare extends StatelessWidget {
                 child: Text(
                   ing.title,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize:
-                        MediaQuery.of(context).size.width * 0.0312 / textScale,
+                    fontSize: uiFont(context, 0.0312),
                   ),
                 ),
               ),
@@ -279,60 +320,65 @@ class ChosenIngredientSquare extends StatelessWidget {
 
 class ButtonSquare extends StatelessWidget {
   final int slot;
-  ButtonSquare({required this.slot});
+  final double size;
+  ButtonSquare({required this.slot, required this.size});
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    return Stack(
-      alignment: Alignment.topRight,
-      children: <Widget>[
-        TextButton(
-          style: TextButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.topRight,
+        children: <Widget>[
+          Positioned.fill(
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+              child: SizedBox.expand(),
+              onPressed: () => showSearch(
+                context: context,
+                delegate: PotionSearchScreen(slot: slot),
+              ),
             ),
           ),
-          child: Container(
-            height: MediaQuery.of(context).size.width * 0.25,
-            width: MediaQuery.of(context).size.width * 0.179,
-          ),
-          onPressed: () => showSearch(
-            context: context,
-            delegate: PotionSearchScreen(slot: slot),
-          ),
-        ),
-        homeViewModel.potionIngredients[slot - 1] == null
-            ? Container()
-            : Padding(
-                padding: const EdgeInsets.only(top: 3, right: 4),
-                child: GestureDetector(
-                  onTap: () {
-                    homeViewModel.updatePotionIngredients(slot, null);
-                    homeViewModel.updatePossiblePotions();
-                  },
-                  child: Icon(
-                    Icons.close,
-                    size: MediaQuery.of(context).size.width * 0.06,
-                  ),
+          if (homeViewModel.potionIngredients[slot - 1] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 3, right: 4),
+              child: GestureDetector(
+                onTap: () {
+                  homeViewModel.updatePotionIngredients(slot, null);
+                  homeViewModel.updatePossiblePotions();
+                },
+                child: Icon(
+                  Icons.close,
+                  size: math.min(size * 0.24, 24.0),
                 ),
-              )
-      ],
+              ),
+            )
+        ],
+      ),
     );
   }
 }
 
 class IngredientSquare extends StatelessWidget {
   final int slot;
-  IngredientSquare({required this.slot});
+  final double size;
+  IngredientSquare({required this.slot, required this.size});
 
   @override
   Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Container(
       alignment: Alignment.center,
-      width: MediaQuery.of(context).size.width * 0.25,
-      height: MediaQuery.of(context).size.width * 0.25,
+      width: size,
+      height: size,
+      padding: EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).primaryColor.withOpacity(0.9),
         borderRadius: BorderRadius.circular(15),
@@ -345,7 +391,7 @@ class IngredientSquare extends StatelessWidget {
             "Choose Ingredient",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: MediaQuery.of(context).size.width * 0.042 / textScale,
+              fontSize: uiFont(context, 0.042),
             ),
           ),
           SizedBox(height: 5),
@@ -353,7 +399,7 @@ class IngredientSquare extends StatelessWidget {
             slot == 1 || slot == 2 ? "*required" : "*optional",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: MediaQuery.of(context).size.width * 0.03 / textScale,
+              fontSize: uiFont(context, 0.03),
               color: Colors.white,
             ),
           ),
@@ -363,46 +409,11 @@ class IngredientSquare extends StatelessWidget {
   }
 }
 
-class TLine extends StatelessWidget {
-  final String type;
-  TLine({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    final iconColor = Theme.of(context).iconTheme.color!;
-    return Container(
-      height: MediaQuery.of(context).size.height * (type == "1" ? 0.07 : 0.071),
-      width: MediaQuery.of(context).size.width * 0.1312,
-      decoration: BoxDecoration(
-        border: type == "1"
-            ? Border(
-                left: BorderSide(
-                  color: iconColor,
-                  width: 2,
-                ),
-                top: BorderSide(
-                  color: iconColor,
-                  width: 2,
-                ),
-              )
-            : Border(
-                right: BorderSide(
-                  color: iconColor,
-                  width: 2,
-                ),
-                top: BorderSide(
-                  color: iconColor,
-                  width: 2,
-                ),
-              ),
-      ),
-    );
-  }
-}
-
 class ILine extends StatelessWidget {
   final String type;
-  ILine({required this.type});
+  final double slotSize;
+  final double topOffset;
+  ILine({required this.type, required this.slotSize, required this.topOffset});
 
   @override
   Widget build(BuildContext context) {
@@ -414,10 +425,9 @@ class ILine extends StatelessWidget {
             color: iconColor,
           )
         : Container(
-            margin:
-                EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.15),
-            width: MediaQuery.of(context).size.width * 0.25,
-            height: MediaQuery.of(context).size.width * 0.25,
+            margin: EdgeInsets.only(top: topOffset),
+            width: slotSize,
+            height: slotSize,
             color: Colors.transparent,
             child: Row(
               children: <Widget>[
@@ -436,24 +446,26 @@ class ILine extends StatelessWidget {
                       ),
                     ),
                   ),
-                  width: MediaQuery.of(context).size.width * 0.125,
-                  height: MediaQuery.of(context).size.width * 0.25,
+                  width: slotSize / 2,
+                  height: slotSize,
                 ),
                 Container(
                   decoration: BoxDecoration(
                     border: Border(
-                        left: BorderSide(
-                            color:
-                                type == "3" ? Colors.transparent : iconColor,
-                            width: 1),
-                        top: BorderSide(
-                            color: type == "3" || type == "4"
-                                ? Colors.transparent
-                                : iconColor,
-                            width: 2)),
+                      left: BorderSide(
+                        color: type == "3" ? Colors.transparent : iconColor,
+                        width: 1,
+                      ),
+                      top: BorderSide(
+                        color: type == "3" || type == "4"
+                            ? Colors.transparent
+                            : iconColor,
+                        width: 2,
+                      ),
+                    ),
                   ),
-                  width: MediaQuery.of(context).size.width * 0.125,
-                  height: MediaQuery.of(context).size.width * 0.25,
+                  width: slotSize / 2,
+                  height: slotSize,
                 ),
               ],
             ),

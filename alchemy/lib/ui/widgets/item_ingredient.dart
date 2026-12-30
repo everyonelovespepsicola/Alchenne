@@ -1,5 +1,6 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/information/measure.dart';
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,7 @@ class IngredientItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final statFont = uiFont(context, 0.045);
 
     return MeasureSize(
       onChange: (size) {
@@ -72,12 +73,7 @@ class IngredientItem extends StatelessWidget {
                                   SizedBox(width: 2),
                                   Text(
                                     homeViewModel.ingredientes[index].weight,
-                                    style: TextStyle(
-                                      fontSize:
-                                          MediaQuery.of(context).size.width *
-                                              0.045 /
-                                              textScale,
-                                    ),
+                                    style: TextStyle(fontSize: statFont),
                                   ),
                                 ],
                               ),
@@ -90,12 +86,7 @@ class IngredientItem extends StatelessWidget {
                                   SizedBox(width: 5),
                                   Text(
                                     homeViewModel.ingredientes[index].value,
-                                    style: TextStyle(
-                                      fontSize:
-                                          MediaQuery.of(context).size.width *
-                                              0.045 /
-                                              textScale,
-                                    ),
+                                    style: TextStyle(fontSize: statFont),
                                   ),
                                 ],
                               ),
@@ -109,10 +100,10 @@ class IngredientItem extends StatelessWidget {
                         child: Center(
                           child: Text(
                             homeViewModel.ingredientes[index].title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: MediaQuery.of(context).size.width *
-                                  0.044 /
-                                  textScale,
+                              fontSize: uiFont(context, 0.044),
                             ),
                             textAlign: TextAlign.center,
                           ),

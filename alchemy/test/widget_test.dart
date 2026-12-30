@@ -1,4 +1,5 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
+import 'package:alchemy/ui/screens/home.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
 import 'package:flutter/material.dart';
@@ -123,5 +124,42 @@ void main() {
     expect(find.byType(EffectInfo), findsOneWidget);
     expect(find.text('Paralysis'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('Desktop 1280x800 viewport renders HomeScreen and tabs without overflow',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final vm = HomeViewModel();
+    final dummyBgs = <dynamic>[
+      const AssetImage('assets/bg/b4_1.jpg'),
+      const AssetImage('assets/bg/b4_2.jpg'),
+      const AssetImage('assets/bg/b4_3.jpg'),
+      const AssetImage('assets/bg/b4_4.jpg'),
+      Container(),
+      true,
+    ];
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<HomeViewModel>.value(
+        value: vm,
+        child: MaterialApp(
+          theme: ThemeData(
+            primaryColor: const Color(0xFF262b2f),
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(color: Color(0xFFfddfc0)),
+            ),
+          ),
+          home: HomeScreen(dummyBgs),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Skyrim: Alchenne'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/information/measure.dart';
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,6 @@ class EffectItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
 
     return MeasureSize(
@@ -58,25 +58,23 @@ class EffectItem extends StatelessWidget {
                       Text(
                         homeViewModel.efeitos[index].title,
                         textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: MediaQuery.of(context).size.width *
-                              0.042 /
-                              textScale,
+                          fontSize: uiFont(context, 0.042),
                         ),
                       ),
-                      SizedBox(
-                        height: 5,
-                      ),
+                      SizedBox(height: 5),
                       Expanded(
                         flex: 2,
                         child: Center(
                           child: Text(
                             homeViewModel.efeitos[index].description,
                             textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: MediaQuery.of(context).size.width *
-                                  0.03 /
-                                  textScale,
+                              fontSize: uiFont(context, 0.03),
                             ),
                           ),
                         ),

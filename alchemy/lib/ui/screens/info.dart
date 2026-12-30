@@ -1,3 +1,4 @@
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -41,8 +42,8 @@ class InfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+    final bodyFont = uiFont(context, 0.0485);
 
     return Scaffold(
       appBar: AppBar(
@@ -61,76 +62,80 @@ class InfoScreen extends StatelessWidget {
           style: TextStyle(color: accentTextColor),
         ),
       ),
-      body: ListView(
-        shrinkWrap: true,
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(right: 10, left: 10, bottom: 10, top: 30),
-            child: Text(
-              "Developed by",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 720),
+          child: ListView(
+            shrinkWrap: true,
+            children: <Widget>[
+              Padding(
+                padding:
+                    EdgeInsets.only(right: 10, left: 10, bottom: 10, top: 30),
+                child: Text(
+                  "Developed by",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: bodyFont),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(left: 10, right: 10, bottom: 30),
-            child: Text(
-              "Desannemada\n/\\_/\\\n( o.o )\n> ^ <",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
+              Padding(
+                padding: EdgeInsets.only(left: 10, right: 10, bottom: 30),
+                child: Text(
+                  "Desannemada\n/\\_/\\\n( o.o )\n> ^ <",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: bodyFont,
+                  ),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(10),
-            child: Text(
-              "Alchenne is Powered by",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
+              Padding(
+                padding: EdgeInsets.all(10),
+                child: Text(
+                  "Alchenne is Powered by",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: bodyFont),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: 30),
-            child: ListView.builder(
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemCount: 9,
-              itemBuilder: (BuildContext context, int index) => Padding(
-                padding: index < 4
-                    ? EdgeInsets.all(10)
-                    : EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                child: MarkdownBody(
+              Padding(
+                padding: EdgeInsets.only(bottom: 30),
+                child: ListView.builder(
+                  physics: NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  data: contentsBy[index] + html2md.convert(urls[index]),
-                  onTapLink: (String text, String? href, String title) async {
-                    if (href == null || href.isEmpty) return;
-                    final uri = Uri.tryParse(href);
-                    if (uri != null && await canLaunchUrl(uri)) {
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
-                    }
-                  },
-                  styleSheet: MarkdownStyleSheet(
-                    textAlign: WrapAlignment.center,
-                    a: TextStyle(
-                      color: Colors.blue,
-                      fontSize:
-                          MediaQuery.of(context).size.width * 0.0485 / textScale,
-                    ),
-                    p: TextStyle(
-                      color: accentTextColor,
+                  itemCount: 9,
+                  itemBuilder: (BuildContext context, int index) => Padding(
+                    padding: index < 4
+                        ? EdgeInsets.all(10)
+                        : EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    child: MarkdownBody(
+                      shrinkWrap: true,
+                      data: contentsBy[index] + html2md.convert(urls[index]),
+                      onTapLink:
+                          (String text, String? href, String title) async {
+                        if (href == null || href.isEmpty) return;
+                        final uri = Uri.tryParse(href);
+                        if (uri != null && await canLaunchUrl(uri)) {
+                          await launchUrl(uri,
+                              mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      styleSheet: MarkdownStyleSheet(
+                        textAlign: WrapAlignment.center,
+                        a: TextStyle(
+                          color: Colors.blue,
+                          fontSize: bodyFont,
+                        ),
+                        p: TextStyle(
+                          color: accentTextColor,
+                          fontSize: bodyFont,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

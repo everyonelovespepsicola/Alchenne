@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/ui/screens/effects.dart';
 import 'package:alchemy/ui/screens/favourites.dart';
@@ -5,6 +7,7 @@ import 'package:alchemy/ui/screens/info.dart';
 import 'package:alchemy/ui/screens/ingredients.dart';
 import 'package:alchemy/ui/screens/potions.dart';
 import 'package:alchemy/ui/screens/search.dart';
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -21,8 +24,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final iconSize = math.min(screenHeight * 0.04, 28.0);
 
     return PopScope(
       canPop: false,
@@ -43,12 +47,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               "Skyrim: Alchenne",
               style: TextStyle(
                 color: accentTextColor,
-                fontSize: MediaQuery.of(context).size.height * 0.035 / textScale,
+                fontSize: uiFont(context, 0.056),
               ),
             ),
             leading: IconButton(
               icon: Icon(Icons.info_outline),
-              iconSize: MediaQuery.of(context).size.height * 0.04,
+              iconSize: iconSize,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -60,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               IconButton(
                 padding: EdgeInsets.symmetric(horizontal: 15),
                 icon: Icon(Icons.search),
-                iconSize: MediaQuery.of(context).size.height * 0.04,
+                iconSize: iconSize,
                 onPressed: () => showSearch(
                   context: context,
                   delegate: SearchScreen(widget.bgs),

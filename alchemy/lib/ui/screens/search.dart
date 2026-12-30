@@ -1,6 +1,7 @@
 import 'package:alchemy/core/models/efeitos.dart';
 import 'package:alchemy/core/models/ingredientes.dart';
 import 'package:alchemy/core/view_models/home_view_model.dart';
+import 'package:alchemy/ui/values/responsive.dart';
 import 'package:alchemy/ui/widgets/effect_info.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
 import 'package:flutter/material.dart';
@@ -56,9 +57,9 @@ class SearchScreen extends SearchDelegate {
   @override
   Widget buildSuggestions(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
     final upperQuery = query.toUpperCase();
+    final fontSize = uiFont(context, 0.05);
 
     List<dynamic> results = [""];
     for (var item in homeViewModel.ingredientsEffects) {
@@ -70,209 +71,203 @@ class SearchScreen extends SearchDelegate {
         results.add(item);
       }
     }
+
+    Widget centered(Widget child) => Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 720),
+            child: child,
+          ),
+        );
+
     return query == ""
         ? homeViewModel.recentes.isEmpty
             ? Center(
                 child: Text(
                   "Search for ingredients and effects",
-                  style: TextStyle(
-                    fontSize:
-                        MediaQuery.of(context).size.width * 0.05 / textScale,
-                  ),
+                  style: TextStyle(fontSize: fontSize),
                 ),
               )
-            : Padding(
-                padding: EdgeInsets.all(10),
-                child: ListView.separated(
-                  separatorBuilder: (BuildContext context, int index) =>
-                      Divider(
-                    color: Colors.black,
-                    height: MediaQuery.of(context).size.height * 0.003,
-                  ),
-                  itemCount: homeViewModel.recentes.length + 1,
-                  itemBuilder: (BuildContext context, int i) {
-                    dynamic item;
-                    if (i != 0) {
-                      final entry = homeViewModel.recentes[i - 1];
-                      if (entry[1] == 0 &&
-                          entry[0] >= 0 &&
-                          entry[0] < homeViewModel.ingredientes.length) {
-                        item = homeViewModel.ingredientes[entry[0]];
-                      } else if (entry[1] == 1 &&
-                          entry[0] >= 0 &&
-                          entry[0] < homeViewModel.efeitos.length) {
-                        item = homeViewModel.efeitos[entry[0]];
+            : centered(
+                Padding(
+                  padding: EdgeInsets.all(10),
+                  child: ListView.separated(
+                    separatorBuilder: (BuildContext context, int index) =>
+                        Divider(
+                      color: Colors.black,
+                      height: 2,
+                    ),
+                    itemCount: homeViewModel.recentes.length + 1,
+                    itemBuilder: (BuildContext context, int i) {
+                      dynamic item;
+                      if (i != 0) {
+                        final entry = homeViewModel.recentes[i - 1];
+                        if (entry[1] == 0 &&
+                            entry[0] >= 0 &&
+                            entry[0] < homeViewModel.ingredientes.length) {
+                          item = homeViewModel.ingredientes[entry[0]];
+                        } else if (entry[1] == 1 &&
+                            entry[0] >= 0 &&
+                            entry[0] < homeViewModel.efeitos.length) {
+                          item = homeViewModel.efeitos[entry[0]];
+                        }
                       }
-                    }
 
-                    if (i != 0 && item == null) {
-                      return SizedBox.shrink();
-                    }
+                      if (i != 0 && item == null) {
+                        return SizedBox.shrink();
+                      }
 
-                    return i == 0
-                        ? Padding(
-                            padding: EdgeInsets.only(bottom: 5),
-                            child: Opacity(
-                              opacity: 0.7,
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height: 34,
-                                    child: TextButton(
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                      ),
-                                      onPressed: () =>
-                                          homeViewModel.clearRecentes(),
-                                      child: Text(
-                                        "clear all",
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: MediaQuery.of(context)
-                                                  .size
-                                                  .width *
-                                              0.05 /
-                                              textScale,
+                      return i == 0
+                          ? Padding(
+                              padding: EdgeInsets.only(bottom: 5),
+                              child: Opacity(
+                                opacity: 0.7,
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      height: 34,
+                                      child: TextButton(
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                        onPressed: () =>
+                                            homeViewModel.clearRecentes(),
+                                        child: Text(
+                                          "clear all",
+                                          style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: fontSize,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  Text(
-                                    "recent searches",
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(
-                                      fontSize:
-                                          MediaQuery.of(context).size.width *
-                                              0.05 /
-                                              textScale,
+                                    Text(
+                                      "recent searches",
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(fontSize: fontSize),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        : Row(
-                            children: [
-                              Expanded(
-                                child: TextButton(
-                                  child: Text(
-                                    item.title,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: accentTextColor,
-                                      fontSize:
-                                          MediaQuery.of(context).size.width *
-                                              0.05 /
-                                              textScale,
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    if (item is Ingredientes) {
-                                      homeViewModel.changeItem(item);
-                                      homeViewModel.updateRecentes(item, true);
-                                      homeViewModel.nulifyCurrentInfo();
-                                      homeViewModel.fecharInfos();
-                                      homeViewModel.getInfoI(item.title);
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              IngredientInfo(bgs),
-                                        ),
-                                      );
-                                    } else if (item is Efeitos) {
-                                      homeViewModel.changeItem2(item);
-                                      homeViewModel.updateRecentes(item, true);
-                                      homeViewModel.nulifyCurrentInfo2();
-                                      homeViewModel.getInfoE(item.title);
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => EffectInfo(bgs),
-                                        ),
-                                      );
-                                    }
-                                  },
+                                  ],
                                 ),
                               ),
-                              IconButton(
-                                icon: Icon(Icons.clear),
-                                iconSize: 22,
-                                color: Colors.black,
-                                onPressed: (() =>
-                                    homeViewModel.updateRecentes(item, false)),
-                              )
-                            ],
-                          );
-                  },
+                            )
+                          : Row(
+                              children: [
+                                Expanded(
+                                  child: TextButton(
+                                    child: Text(
+                                      item.title,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: accentTextColor,
+                                        fontSize: fontSize,
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      if (item is Ingredientes) {
+                                        homeViewModel.changeItem(item);
+                                        homeViewModel.updateRecentes(
+                                            item, true);
+                                        homeViewModel.nulifyCurrentInfo();
+                                        homeViewModel.fecharInfos();
+                                        homeViewModel.getInfoI(item.title);
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                IngredientInfo(bgs),
+                                          ),
+                                        );
+                                      } else if (item is Efeitos) {
+                                        homeViewModel.changeItem2(item);
+                                        homeViewModel.updateRecentes(
+                                            item, true);
+                                        homeViewModel.nulifyCurrentInfo2();
+                                        homeViewModel.getInfoE(item.title);
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                EffectInfo(bgs),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.clear),
+                                  iconSize: 22,
+                                  color: Colors.black,
+                                  onPressed: (() =>
+                                      homeViewModel.updateRecentes(item, false)),
+                                )
+                              ],
+                            );
+                    },
+                  ),
                 ),
               )
-        : Padding(
-            padding: EdgeInsets.all(10),
-            child: ListView.separated(
-              separatorBuilder: (BuildContext context, int index) => Divider(
-                color: Colors.black,
-                height: MediaQuery.of(context).size.height * 0.003,
-              ),
-              itemCount: results.length + 1,
-              itemBuilder: (BuildContext context, int i) => i == 0
-                  ? Padding(
-                      padding: EdgeInsets.only(bottom: 5),
-                      child: Opacity(
-                        opacity: 0.7,
-                        child: Text(
-                          (results.length - 1).toString() + " results",
-                          textAlign: TextAlign.end,
-                          style: TextStyle(
-                            fontSize: MediaQuery.of(context).size.width *
-                                0.05 /
-                                textScale,
-                          ),
-                        ),
-                      ),
-                    )
-                  : i == results.length
-                      ? Text("")
-                      : TextButton(
+        : centered(
+            Padding(
+              padding: EdgeInsets.all(10),
+              child: ListView.separated(
+                separatorBuilder: (BuildContext context, int index) => Divider(
+                  color: Colors.black,
+                  height: 2,
+                ),
+                itemCount: results.length + 1,
+                itemBuilder: (BuildContext context, int i) => i == 0
+                    ? Padding(
+                        padding: EdgeInsets.only(bottom: 5),
+                        child: Opacity(
+                          opacity: 0.7,
                           child: Text(
-                            results[i].title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: accentTextColor,
-                              fontSize: MediaQuery.of(context).size.width *
-                                  0.05 /
-                                  textScale,
-                            ),
+                            (results.length - 1).toString() + " results",
+                            textAlign: TextAlign.end,
+                            style: TextStyle(fontSize: fontSize),
                           ),
-                          onPressed: () {
-                            if (results[i] is Ingredientes) {
-                              homeViewModel.changeItem(results[i]);
-                              homeViewModel.updateRecentes(results[i], true);
-                              homeViewModel.nulifyCurrentInfo();
-                              homeViewModel.fecharInfos();
-                              homeViewModel.getInfoI(results[i].title);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => IngredientInfo(bgs),
-                                ),
-                              );
-                            } else if (results[i] is Efeitos) {
-                              homeViewModel.changeItem2(results[i]);
-                              homeViewModel.updateRecentes(results[i], true);
-                              homeViewModel.nulifyCurrentInfo2();
-                              homeViewModel.getInfoE(results[i].title);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => EffectInfo(bgs),
-                                ),
-                              );
-                            }
-                          },
                         ),
+                      )
+                    : i == results.length
+                        ? Text("")
+                        : TextButton(
+                            child: Text(
+                              results[i].title,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: accentTextColor,
+                                fontSize: fontSize,
+                              ),
+                            ),
+                            onPressed: () {
+                              if (results[i] is Ingredientes) {
+                                homeViewModel.changeItem(results[i]);
+                                homeViewModel.updateRecentes(results[i], true);
+                                homeViewModel.nulifyCurrentInfo();
+                                homeViewModel.fecharInfos();
+                                homeViewModel.getInfoI(results[i].title);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => IngredientInfo(bgs),
+                                  ),
+                                );
+                              } else if (results[i] is Efeitos) {
+                                homeViewModel.changeItem2(results[i]);
+                                homeViewModel.updateRecentes(results[i], true);
+                                homeViewModel.nulifyCurrentInfo2();
+                                homeViewModel.getInfoE(results[i].title);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => EffectInfo(bgs),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+              ),
             ),
           );
   }
