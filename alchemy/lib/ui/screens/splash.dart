@@ -77,7 +77,7 @@ class _SplashScreenState extends State<SplashScreen> {
     loading = Image.asset("assets/loading.gif", scale: 10);
 
     chooseBackground();
-    background = Image.asset(currentBackground[4], fit: BoxFit.fitHeight);
+    background = Image.asset(currentBackground[4], fit: BoxFit.cover);
     bg1 = currentBackground[0];
     bg2 = currentBackground[1];
     bg3 = currentBackground[2];

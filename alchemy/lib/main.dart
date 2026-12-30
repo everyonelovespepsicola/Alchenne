@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/information/all_info_json.dart';
 import 'package:alchemy/ui/screens/splash.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -10,10 +13,12 @@ void main() => runApp(MyApp());
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    if (!kIsWeb) {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+    }
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<HomeViewModel>(
@@ -53,6 +58,44 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
+        builder: (context, child) {
+          if (child == null) return SizedBox.shrink();
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth <= 480) {
+                return child;
+              }
+              final frameWidth = math.min(constraints.maxWidth, 430.0);
+              final frameHeight = math.min(constraints.maxHeight, 900.0);
+              final mq = MediaQuery.of(context);
+              return Container(
+                color: Color(0xFF16191c),
+                alignment: Alignment.center,
+                child: Container(
+                  width: frameWidth,
+                  height: frameHeight,
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 24,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: ClipRect(
+                    child: MediaQuery(
+                      data: mq.copyWith(
+                        size: Size(frameWidth, frameHeight),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
         home: SplashScreen(),
       ),
     );

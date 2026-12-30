@@ -77,17 +77,15 @@ class EffectInfo extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).size.height * 0.011,
-                          top: MediaQuery.of(context).size.height * 0.273,
-                          right: 20,
-                          left: 20,
-                        ),
+                      Positioned(
+                        bottom: 8,
+                        left: 16,
+                        right: 16,
                         child: Center(
                           child: Container(
                             color: Colors.black.withOpacity(0.5),
-                            padding: EdgeInsets.symmetric(horizontal: 5),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             child: Text(
                               "\"" + currentEffect.description + "\"",
                               style: TextStyle(
