@@ -28,35 +28,40 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b1_2.webp"),
       AssetImage("assets/bg/b1_3.webp"),
       AssetImage("assets/bg/b1_4.webp"),
-      "assets/bg/background1.webp"
+      "assets/bg/background1.webp",
+      const Alignment(0.0, 0.08),
     ],
     [
       AssetImage("assets/bg/b3_1.webp"),
       AssetImage("assets/bg/b3_2.webp"),
       AssetImage("assets/bg/b3_3.webp"),
       AssetImage("assets/bg/b3_4.webp"),
-      "assets/bg/background3.webp"
+      "assets/bg/background3.webp",
+      const Alignment(0.0, 0.05),
     ],
     [
       AssetImage("assets/bg/b4_1.jpg"),
       AssetImage("assets/bg/b4_2.jpg"),
       AssetImage("assets/bg/b4_3.jpg"),
       AssetImage("assets/bg/b4_4.jpg"),
-      "assets/bg/background4.jpg"
+      "assets/bg/background4.jpg",
+      const Alignment(0.0, 0.18),
     ],
     [
       AssetImage("assets/bg/b5_1.jpg"),
       AssetImage("assets/bg/b5_2.jpg"),
       AssetImage("assets/bg/b5_3.jpg"),
       AssetImage("assets/bg/b5_4.jpg"),
-      "assets/bg/background5.jpg"
+      "assets/bg/background5.jpg",
+      const Alignment(0.0, 0.15),
     ],
     [
       AssetImage("assets/bg/b6_1.webp"),
       AssetImage("assets/bg/b6_2.webp"),
       AssetImage("assets/bg/b6_3.webp"),
       AssetImage("assets/bg/b6_4.webp"),
-      "assets/bg/background6.webp"
+      "assets/bg/background6.webp",
+      const Alignment(0.0, -0.05),
     ]
   ];
 
@@ -64,10 +69,7 @@ class _SplashScreenState extends State<SplashScreen> {
     var chosen = Random();
     int c = 1 + chosen.nextInt(5);
     currentBackground = backgrounds[c - 1];
-
-    if (c == 2 || c == 4) {
-      bgColor = false;
-    }
+    bgColor = true;
   }
 
   @override
@@ -77,7 +79,11 @@ class _SplashScreenState extends State<SplashScreen> {
     loading = Image.asset("assets/loading.gif", scale: 10);
 
     chooseBackground();
-    background = Image.asset(currentBackground[4], fit: BoxFit.cover);
+    background = Image.asset(
+      currentBackground[4],
+      fit: BoxFit.cover,
+      alignment: currentBackground[5] as Alignment,
+    );
     bg1 = currentBackground[0];
     bg2 = currentBackground[1];
     bg3 = currentBackground[2];
