@@ -10,18 +10,19 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Image logo;
-  Image loading;
-  Image background;
-  AssetImage bg1;
-  AssetImage bg2;
-  AssetImage bg3;
-  AssetImage bg4;
+  late Image logo;
+  late Image loading;
+  late Image background;
+  late AssetImage bg1;
+  late AssetImage bg2;
+  late AssetImage bg3;
+  late AssetImage bg4;
 
-  List currentBackground;
+  late List<dynamic> currentBackground;
   bool bgColor = true;
+  Timer? _navTimer;
 
-  List backgrounds = [
+  List<List<dynamic>> backgrounds = [
     [
       AssetImage("assets/bg/b1_1.webp"),
       AssetImage("assets/bg/b1_2.webp"),
@@ -60,16 +61,12 @@ class _SplashScreenState extends State<SplashScreen> {
   ];
 
   void chooseBackground() {
-    var chosen = new Random();
+    var chosen = Random();
     int c = 1 + chosen.nextInt(5);
-    setState(() {
-      currentBackground = backgrounds[c - 1];
-    });
+    currentBackground = backgrounds[c - 1];
 
     if (c == 2 || c == 4) {
-      setState(() {
-        bgColor = false;
-      });
+      bgColor = false;
     }
   }
 
@@ -86,17 +83,26 @@ class _SplashScreenState extends State<SplashScreen> {
     bg3 = currentBackground[2];
     bg4 = currentBackground[3];
 
-    Timer(
+    _navTimer = Timer(
       Duration(seconds: 4),
-      () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) {
-            return HomeScreen([bg1, bg2, bg3, bg4, background, bgColor]);
-          },
-        ),
-      ),
+      () {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return HomeScreen([bg1, bg2, bg3, bg4, background, bgColor]);
+            },
+          ),
+        );
+      },
     );
+  }
+
+  @override
+  void dispose() {
+    _navTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -113,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List frases = [
+    List<String> frases = [
       "Brewing Potions",
       "\"Browse to your heart's content\"",
       "\"Can I help with some herbal needs?\"",
@@ -143,7 +149,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Theme.of(context).textTheme.bodyText2.color,
+                            color: Theme.of(context).textTheme.bodyMedium!.color!,
                             width: 4,
                           ),
                           shape: BoxShape.circle,

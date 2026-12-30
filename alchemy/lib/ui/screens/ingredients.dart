@@ -6,7 +6,7 @@ import 'package:alchemy/ui/widgets/item_ingredient.dart';
 import 'package:provider/provider.dart';
 
 class IngredientsTab extends StatefulWidget {
-  final List bgs;
+  final List<dynamic> bgs;
   IngredientsTab(this.bgs);
 
   @override
@@ -14,11 +14,19 @@ class IngredientsTab extends StatefulWidget {
 }
 
 class _IngredientsTabState extends State<IngredientsTab> {
-  ScrollController controller = new ScrollController();
+  ScrollController controller = ScrollController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
 
     return Stack(
       children: <Widget>[
@@ -79,7 +87,7 @@ class _IngredientsTabState extends State<IngredientsTab> {
                           style: TextStyle(
                             fontSize:
                                 (MediaQuery.of(context).size.height * 0.0245) /
-                                    MediaQuery.of(context).textScaleFactor,
+                                    textScale,
                           ),
                         ),
                       ),
@@ -92,8 +100,7 @@ class _IngredientsTabState extends State<IngredientsTab> {
                 Container(
                   width: MediaQuery.of(context).size.width * 0.96,
                   child: DraggableScrollbar.arrows(
-                    backgroundColor:
-                        Theme.of(context).textTheme.bodyText2.color,
+                    backgroundColor: accentTextColor,
                     controller: controller,
                     child: GridView.count(
                       childAspectRatio: 0.99,
@@ -115,7 +122,9 @@ class _IngredientsTabState extends State<IngredientsTab> {
                   opacity: homeViewModel.alphabetBubble == "" ? 0.0 : 1.0,
                   duration: Duration(seconds: 1),
                   onEnd: () {
-                    homeViewModel.changeBubble("");
+                    if (homeViewModel.alphabetBubble != "") {
+                      homeViewModel.changeBubble("");
+                    }
                   },
                   child: Container(
                     width: MediaQuery.of(context).size.width * 0.2,

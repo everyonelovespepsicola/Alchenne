@@ -8,11 +8,11 @@ class Url {
   String url;
 
   Url({
-    this.url,
+    required this.url,
   });
 
   factory Url.fromJson(Map<String, dynamic> json) => Url(
-        url: json["URL"],
+        url: (json["URL"] ?? "") as String,
       );
 
   Map<String, dynamic> toJson() => {

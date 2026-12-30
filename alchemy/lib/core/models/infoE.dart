@@ -11,15 +11,15 @@ class EfeitoInfo {
   double schoolsize;
 
   EfeitoInfo({
-    this.school,
-    this.type,
-    this.schoolsize,
+    required this.school,
+    required this.type,
+    required this.schoolsize,
   });
 
   factory EfeitoInfo.fromJson(Map<String, dynamic> json) => EfeitoInfo(
-        school: json["School"],
-        type: json["Type"],
-        schoolsize: json["Schoolsize"],
+        school: (json["School"] ?? "") as String,
+        type: (json["Type"] ?? "") as String,
+        schoolsize: ((json["Schoolsize"] ?? 0) as num).toDouble(),
       );
 
   Map<String, dynamic> toJson() => {

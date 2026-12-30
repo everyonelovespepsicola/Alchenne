@@ -10,14 +10,20 @@ import 'package:url_launcher/url_launcher.dart';
 class IngredientInfo extends StatelessWidget {
   IngredientInfo(this.bgs);
 
-  final List bgs;
+  final List<dynamic> bgs;
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+    final currentIngredient = homeViewModel.currentIngredient;
+    final currentIInfo = homeViewModel.currentIInfo;
+    final effects = homeViewModel.getIngredientsEffects();
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).primaryColor,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
@@ -28,21 +34,17 @@ class IngredientInfo extends StatelessWidget {
           },
         ),
         title: Text(
-          homeViewModel.currentIngredient.title,
+          currentIngredient?.title ?? "",
           style: TextStyle(
-            color: Theme.of(context).textTheme.bodyText2.color,
-            fontSize: MediaQuery.of(context).size.width *
-                0.0485 /
-                MediaQuery.of(context).textScaleFactor,
+            color: accentTextColor,
+            fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
           ),
         ),
       ),
-      body: homeViewModel.currentIInfo == null
+      body: currentIngredient == null || currentIInfo == null
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Theme.of(context).textTheme.bodyText2.color,
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(accentTextColor),
               ),
             )
           : ListView(
@@ -58,8 +60,7 @@ class IngredientInfo extends StatelessWidget {
                             height: double.infinity,
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color:
-                                    Theme.of(context).textTheme.bodyText2.color,
+                                color: accentTextColor,
                               ),
                             ),
                             child: bgs[4]),
@@ -69,17 +70,13 @@ class IngredientInfo extends StatelessWidget {
                           width: MediaQuery.of(context).size.height * 0.2,
                           height: MediaQuery.of(context).size.height * 0.2,
                           decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyText2
-                                    .color),
+                            border: Border.all(color: accentTextColor),
                             borderRadius: BorderRadius.all(Radius.circular(80)),
                           ),
                           child: CircleAvatar(
                             backgroundColor: Colors.black.withOpacity(0.7),
                             child: Image.asset(
-                              "assets/ingredients/${homeViewModel.currentIngredient.title.replaceAll(" ", "")}.png",
+                              "assets/ingredients/${currentIngredient.title.replaceAll(" ", "")}.png",
                               fit: BoxFit.contain,
                               scale: 1.1,
                             ),
@@ -96,7 +93,7 @@ class IngredientInfo extends StatelessWidget {
                   childAspectRatio: 3,
                   physics: NeverScrollableScrollPhysics(),
                   children: List.generate(
-                    4,
+                    effects.length,
                     (int index) => Stack(
                       children: <Widget>[
                         Card(
@@ -110,29 +107,21 @@ class IngredientInfo extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: <Widget>[
                               Image.asset(
-                                homeViewModel.getEfeitoImage(homeViewModel
-                                    .getIngredientsEffects()[index]
-                                    .title),
+                                homeViewModel.getEfeitoImage(effects[index].title),
                               ),
                               Expanded(
                                 child: Container(
                                   margin: EdgeInsets.only(right: 10),
                                   child: Text(
-                                    homeViewModel
-                                        .getIngredientsEffects()[index]
-                                        .title,
+                                    effects[index].title,
                                     softWrap: true,
                                     maxLines: 2,
                                     style: TextStyle(
                                         fontSize:
                                             MediaQuery.of(context).size.width *
                                                 0.039 /
-                                                MediaQuery.of(context)
-                                                    .textScaleFactor,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyText2
-                                            .color),
+                                                textScale,
+                                        color: accentTextColor),
                                   ),
                                 ),
                               ),
@@ -141,20 +130,19 @@ class IngredientInfo extends StatelessWidget {
                         ),
                         Container(
                           margin: EdgeInsets.all(5),
-                          child: FlatButton(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             child: Container(),
                             onPressed: () {
-                              // Navigator.of(context).pop();
-                              homeViewModel.changeItem3(homeViewModel
-                                  .getIngredientsEffects()[index]
-                                  .title);
+                              final effectTitle = effects[index].title;
+                              homeViewModel.changeItem3(effectTitle);
                               homeViewModel.nulifyCurrentInfo2();
-                              homeViewModel.getInfoE(homeViewModel
-                                  .getIngredientsEffects()[index]
-                                  .title);
+                              homeViewModel.getInfoE(effectTitle);
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -174,14 +162,14 @@ class IngredientInfo extends StatelessWidget {
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     children: <Widget>[
-                      homeViewModel.currentIInfo.background == ""
+                      currentIInfo.background == ""
                           ? Container()
                           : Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Padding(
                                   padding: EdgeInsets.only(top: 10),
-                                  child: FlatButton(
+                                  child: TextButton(
                                     onPressed: () =>
                                         homeViewModel.changeMostrarBackground(),
                                     child: Row(
@@ -196,22 +184,15 @@ class IngredientInfo extends StatelessWidget {
                                                     .size
                                                     .width *
                                                 0.051 /
-                                                MediaQuery.of(context)
-                                                    .textScaleFactor,
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyText2
-                                                .color,
+                                                textScale,
+                                            color: accentTextColor,
                                           ),
                                         ),
                                         Icon(
                                           homeViewModel.mostrarBackground
                                               ? Icons.keyboard_arrow_down
                                               : Icons.keyboard_arrow_left,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyText2
-                                              .color,
+                                          color: accentTextColor,
                                         )
                                       ],
                                     ),
@@ -223,8 +204,7 @@ class IngredientInfo extends StatelessWidget {
                                           padding:
                                               EdgeInsets.symmetric(vertical: 5),
                                           child: InfoTexts(
-                                              info: homeViewModel
-                                                  .currentIInfo.background),
+                                              info: currentIInfo.background),
                                         )
                                       : Container(),
                                 ),
@@ -232,7 +212,7 @@ class IngredientInfo extends StatelessWidget {
                             ),
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
-                        child: FlatButton(
+                        child: TextButton(
                           onPressed: () =>
                               homeViewModel.changeMostrarLocations(),
                           child: Row(
@@ -244,37 +224,32 @@ class IngredientInfo extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: MediaQuery.of(context).size.width *
                                       0.051 /
-                                      MediaQuery.of(context).textScaleFactor,
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyText2
-                                      .color,
+                                      textScale,
+                                  color: accentTextColor,
                                 ),
                               ),
                               Icon(
                                 homeViewModel.mostrarLocations
                                     ? Icons.keyboard_arrow_down
                                     : Icons.keyboard_arrow_left,
-                                color:
-                                    Theme.of(context).textTheme.bodyText2.color,
+                                color: accentTextColor,
                               )
                             ],
                           ),
                         ),
                       ),
-                      homeViewModel.currentIInfo.titleLocation == ""
+                      currentIInfo.titleLocation == ""
                           ? Container()
                           : Container(
                               child: homeViewModel.mostrarLocations
                                   ? Padding(
                                       padding: EdgeInsets.only(top: 5),
                                       child: InfoTexts(
-                                          info: homeViewModel
-                                              .currentIInfo.titleLocation),
+                                          info: currentIInfo.titleLocation),
                                     )
                                   : Container(),
                             ),
-                      homeViewModel.currentIInfo.locations.isEmpty
+                      currentIInfo.locations.isEmpty
                           ? Container()
                           : homeViewModel.mostrarLocations
                               ? ListView.separated(
@@ -283,8 +258,7 @@ class IngredientInfo extends StatelessWidget {
                                           SizedBox(height: 10),
                                   padding: EdgeInsets.symmetric(vertical: 10),
                                   shrinkWrap: true,
-                                  itemCount: homeViewModel
-                                      .currentIInfo.locations.length,
+                                  itemCount: currentIInfo.locations.length,
                                   physics: NeverScrollableScrollPhysics(),
                                   itemBuilder: (BuildContext bc, int index) {
                                     return Column(
@@ -300,16 +274,15 @@ class IngredientInfo extends StatelessWidget {
                                             Text("▫ "),
                                             Expanded(
                                               child: InfoTexts(
-                                                  info: homeViewModel
-                                                      .currentIInfo
+                                                  info: currentIInfo
                                                       .locations[index]),
                                             ),
                                           ],
                                         ),
-                                        homeViewModel.currentIInfo
+                                        currentIInfo
                                                 .innerLocations.indexes.isEmpty
                                             ? Container()
-                                            : homeViewModel.currentIInfo
+                                            : currentIInfo
                                                     .innerLocations.indexes
                                                     .contains(index)
                                                 ? ListView.separated(
@@ -322,8 +295,7 @@ class IngredientInfo extends StatelessWidget {
                                                         (BuildContext bc,
                                                                 int i) =>
                                                             SizedBox(height: 5),
-                                                    itemCount: homeViewModel
-                                                        .currentIInfo
+                                                    itemCount: currentIInfo
                                                         .innerLocations
                                                         .inners[homeViewModel
                                                             .returnLi(index)]
@@ -352,8 +324,7 @@ class IngredientInfo extends StatelessWidget {
                                                         ),
                                                         Expanded(
                                                           child: InfoTexts(
-                                                            info: homeViewModel
-                                                                    .currentIInfo
+                                                            info: currentIInfo
                                                                     .innerLocations
                                                                     .inners[
                                                                 homeViewModel
@@ -381,8 +352,8 @@ class IngredientInfo extends StatelessWidget {
 
 class InfoTexts extends StatelessWidget {
   const InfoTexts({
-    Key key,
-    @required this.info,
+    Key? key,
+    required this.info,
   }) : super(key: key);
 
   final String info;
@@ -390,29 +361,29 @@ class InfoTexts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+
     return MarkdownBody(
       shrinkWrap: true,
       data: html2md.convert(info),
-      onTapLink: (String url) async {
-        if (await canLaunch(INGREDIENT_URL + homeViewModel.returnURL(url)[0])) {
-          await launch(INGREDIENT_URL + homeViewModel.returnURL(url)[0]);
-        } else {
-          throw 'Could not launch $url';
+      onTapLink: (String text, String? href, String title) async {
+        final resolved = homeViewModel.resolveExternalUrl(INGREDIENT_URL, href);
+        if (resolved == null) return;
+        final uri = Uri.tryParse(resolved);
+        if (uri != null && await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
       },
       styleSheet: MarkdownStyleSheet(
         textAlign: WrapAlignment.spaceBetween,
         a: TextStyle(
           color: Colors.blue,
-          fontSize: MediaQuery.of(context).size.width *
-              0.044 /
-              MediaQuery.of(context).textScaleFactor,
+          fontSize: MediaQuery.of(context).size.width * 0.044 / textScale,
         ),
         p: TextStyle(
-          color: Theme.of(context).textTheme.bodyText2.color,
-          fontSize: MediaQuery.of(context).size.width *
-              0.044 /
-              MediaQuery.of(context).textScaleFactor,
+          color: accentTextColor,
+          fontSize: MediaQuery.of(context).size.width * 0.044 / textScale,
         ),
       ),
     );

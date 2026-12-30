@@ -1,0 +1,5 @@
+# Build outputs
+dist/
+
+# Flutter generated ephemeral iOS config
+alchemy/ios/Flutter/ephemeral/

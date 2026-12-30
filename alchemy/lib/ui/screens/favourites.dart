@@ -7,7 +7,7 @@ import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:provider/provider.dart';
 
 class FavouritesTab extends StatefulWidget {
-  final List bgs;
+  final List<dynamic> bgs;
 
   FavouritesTab(this.bgs);
 
@@ -16,12 +16,21 @@ class FavouritesTab extends StatefulWidget {
 }
 
 class _FavouritesTabState extends State<FavouritesTab> {
-  ScrollController eController = new ScrollController();
-  ScrollController iController = new ScrollController();
+  ScrollController eController = ScrollController();
+  ScrollController iController = ScrollController();
+
+  @override
+  void dispose() {
+    eController.dispose();
+    iController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
 
     return Stack(
       children: <Widget>[
@@ -39,8 +48,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                 padding: EdgeInsets.only(bottom: 40),
                 child: Center(
                   child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).textTheme.bodyText2.color),
+                    valueColor: AlwaysStoppedAnimation<Color>(accentTextColor),
                   ),
                 ),
               )
@@ -63,7 +71,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                           if (homeViewModel.currentFav) {
                             aux = "favIngrediente";
                             c = iController;
-                          } else if (!homeViewModel.currentFav) {
+                          } else {
                             aux = "favEfeito";
                             c = eController;
                           }
@@ -103,11 +111,10 @@ class _FavouritesTabState extends State<FavouritesTab> {
                                     : "-",
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: (MediaQuery.of(context)
-                                              .size
-                                              .height *
-                                          0.0245) /
-                                      MediaQuery.of(context).textScaleFactor,
+                                  fontSize:
+                                      (MediaQuery.of(context).size.height *
+                                              0.0245) /
+                                          textScale,
                                 ),
                               ),
                             ),
@@ -124,6 +131,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                               (!homeViewModel.currentFav &&
                                   homeViewModel.favEfeitos.isEmpty)
                           ? Container(
+                              width: MediaQuery.of(context).size.width * 0.96,
                               child: Text(
                                 homeViewModel.currentFav
                                     ? "No favourite ingredients. \nHold to favourite."
@@ -131,10 +139,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: widget.bgs[5]
-                                      ? Theme.of(context)
-                                          .textTheme
-                                          .bodyText2
-                                          .color
+                                      ? accentTextColor
                                       : Theme.of(context).primaryColor,
                                 ),
                               ),
@@ -143,8 +148,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                               margin: EdgeInsets.only(bottom: 50),
                               width: MediaQuery.of(context).size.width * 0.96,
                               child: DraggableScrollbar.arrows(
-                                backgroundColor:
-                                    Theme.of(context).textTheme.bodyText2.color,
+                                backgroundColor: accentTextColor,
                                 controller: homeViewModel.currentFav
                                     ? iController
                                     : eController,
@@ -180,7 +184,9 @@ class _FavouritesTabState extends State<FavouritesTab> {
                         opacity: homeViewModel.alphabetBubble == "" ? 0.0 : 1.0,
                         duration: Duration(seconds: 1),
                         onEnd: () {
-                          homeViewModel.changeBubble("");
+                          if (homeViewModel.alphabetBubble != "") {
+                            homeViewModel.changeBubble("");
+                          }
                         },
                         child: Container(
                           width: MediaQuery.of(context).size.width * 0.2,
@@ -219,12 +225,15 @@ class _FavouritesTabState extends State<FavouritesTab> {
                                                 index == 1) ||
                                             (!homeViewModel.currentFav &&
                                                 index == 0)
-                                        ? Theme.of(context)
-                                            .textTheme
-                                            .bodyText2
-                                            .color
+                                        ? accentTextColor
                                         : Theme.of(context).primaryColor,
-                                    child: FlatButton(
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.zero,
+                                        ),
+                                      ),
                                       onPressed: () {
                                         if (index == 0) {
                                           homeViewModel.updateCurrentFav(false);
@@ -242,10 +251,7 @@ class _FavouritesTabState extends State<FavouritesTab> {
                                                   (!homeViewModel.currentFav &&
                                                       index == 0)
                                               ? Theme.of(context).primaryColor
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .bodyText2
-                                                  .color,
+                                              : accentTextColor,
                                           fontSize: 18,
                                         ),
                                       ),

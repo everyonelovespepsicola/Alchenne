@@ -14,19 +14,20 @@ class Efeitos {
   String url;
 
   Efeitos({
-    this.description,
-    this.icon,
-    this.ingredients,
-    this.title,
-    this.url,
+    required this.description,
+    required this.icon,
+    required this.ingredients,
+    required this.title,
+    required this.url,
   });
 
   factory Efeitos.fromJson(Map<String, dynamic> json) => Efeitos(
-        description: json["description"],
-        icon: json["icon"],
-        ingredients: List<String>.from(json["ingredients"].map((x) => x)),
-        title: json["title"],
-        url: json["url"],
+        description: (json["description"] ?? "") as String,
+        icon: (json["icon"] ?? "") as String,
+        ingredients: List<String>.from(
+            (json["ingredients"] as List? ?? const []).map((x) => x.toString())),
+        title: (json["title"] ?? "") as String,
+        url: (json["url"] ?? "") as String,
       );
 
   Map<String, dynamic> toJson() => {

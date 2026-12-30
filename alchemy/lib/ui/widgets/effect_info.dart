@@ -10,14 +10,19 @@ import 'package:url_launcher/url_launcher.dart';
 class EffectInfo extends StatelessWidget {
   EffectInfo(this.bgs);
 
-  final List bgs;
+  final List<dynamic> bgs;
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+    final currentEffect = homeViewModel.currentEffect;
+    final currentEInfo = homeViewModel.currentEInfo;
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).primaryColor,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
@@ -26,21 +31,17 @@ class EffectInfo extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          homeViewModel.currentEffect.title,
+          currentEffect?.title ?? "",
           style: TextStyle(
-            color: Theme.of(context).textTheme.bodyText2.color,
-            fontSize: MediaQuery.of(context).size.width *
-                0.0485 /
-                MediaQuery.of(context).textScaleFactor,
+            color: accentTextColor,
+            fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
           ),
         ),
       ),
-      body: homeViewModel.currentEInfo == null
+      body: currentEffect == null || currentEInfo == null
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Theme.of(context).textTheme.bodyText2.color,
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(accentTextColor),
               ),
             )
           : ListView(
@@ -54,11 +55,7 @@ class EffectInfo extends StatelessWidget {
                             width: double.infinity,
                             height: double.infinity,
                             decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyText2
-                                      .color),
+                              border: Border.all(color: accentTextColor),
                             ),
                             child: bgs[4]),
                       ),
@@ -67,17 +64,13 @@ class EffectInfo extends StatelessWidget {
                           width: MediaQuery.of(context).size.height * 0.2,
                           height: MediaQuery.of(context).size.height * 0.2,
                           decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyText2
-                                    .color),
+                            border: Border.all(color: accentTextColor),
                             borderRadius: BorderRadius.all(Radius.circular(80)),
                           ),
                           child: CircleAvatar(
                             backgroundColor: Colors.black.withOpacity(0.7),
                             child: Image.asset(
-                              homeViewModel.currentEffect.icon,
+                              currentEffect.icon,
                               fit: BoxFit.contain,
                               scale: 1.1,
                             ),
@@ -96,13 +89,11 @@ class EffectInfo extends StatelessWidget {
                             color: Colors.black.withOpacity(0.5),
                             padding: EdgeInsets.symmetric(horizontal: 5),
                             child: Text(
-                              "\"" +
-                                  homeViewModel.currentEffect.description +
-                                  "\"",
+                              "\"" + currentEffect.description + "\"",
                               style: TextStyle(
                                 fontSize: MediaQuery.of(context).size.width *
                                     0.034 /
-                                    MediaQuery.of(context).textScaleFactor,
+                                    textScale,
                                 color: Colors.white,
                               ),
                               textAlign: TextAlign.center,
@@ -125,15 +116,15 @@ class EffectInfo extends StatelessWidget {
                             child: MarkdownBody(
                               shrinkWrap: true,
                               data: "School: " +
-                                  html2md.convert(
-                                      homeViewModel.currentEInfo.school),
-                              onTapLink: (String url) async {
-                                if (await canLaunch(EFEITO_URL +
-                                    homeViewModel.returnURL(url)[0])) {
-                                  await launch(EFEITO_URL +
-                                      homeViewModel.returnURL(url)[0]);
-                                } else {
-                                  throw 'Could not launch $url';
+                                  html2md.convert(currentEInfo.school),
+                              onTapLink: (String text, String? href, String title) async {
+                                final resolved = homeViewModel
+                                    .resolveExternalUrl(EFEITO_URL, href);
+                                if (resolved == null) return;
+                                final uri = Uri.tryParse(resolved);
+                                if (uri != null && await canLaunchUrl(uri)) {
+                                  await launchUrl(uri,
+                                      mode: LaunchMode.externalApplication);
                                 }
                               },
                               styleSheet: MarkdownStyleSheet(
@@ -142,16 +133,13 @@ class EffectInfo extends StatelessWidget {
                                   color: Colors.blue,
                                   fontSize: MediaQuery.of(context).size.width *
                                       0.0485 /
-                                      MediaQuery.of(context).textScaleFactor,
+                                      textScale,
                                 ),
                                 p: TextStyle(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyText2
-                                      .color,
+                                  color: accentTextColor,
                                   fontSize: MediaQuery.of(context).size.width *
                                       0.0485 /
-                                      MediaQuery.of(context).textScaleFactor,
+                                      textScale,
                                 ),
                               ),
                             ),
@@ -162,11 +150,11 @@ class EffectInfo extends StatelessWidget {
                       Align(
                         alignment: Alignment.center,
                         child: Text(
-                          "Type: " + homeViewModel.currentEInfo.type,
+                          "Type: " + currentEInfo.type,
                           style: TextStyle(
                             fontSize: MediaQuery.of(context).size.width *
                                 0.0485 /
-                                MediaQuery.of(context).textScaleFactor,
+                                textScale,
                           ),
                         ),
                       ),
@@ -178,7 +166,7 @@ class EffectInfo extends StatelessWidget {
                         childAspectRatio: 3,
                         physics: NeverScrollableScrollPhysics(),
                         children: List.generate(
-                          homeViewModel.currentEffect.ingredients.length,
+                          currentEffect.ingredients.length,
                           (int index) => Stack(
                             children: <Widget>[
                               Card(
@@ -195,14 +183,13 @@ class EffectInfo extends StatelessWidget {
                                     Padding(
                                       padding: EdgeInsets.all(5),
                                       child: Image.asset(
-                                          "assets/ingredients/${homeViewModel.currentEffect.ingredients[index].replaceAll(" ", "")}.png"),
+                                          "assets/ingredients/${currentEffect.ingredients[index].replaceAll(" ", "")}.png"),
                                     ),
                                     Expanded(
                                       child: Container(
                                         margin: EdgeInsets.only(right: 10),
                                         child: Text(
-                                          homeViewModel
-                                              .currentEffect.ingredients[index],
+                                          currentEffect.ingredients[index],
                                           softWrap: true,
                                           maxLines: 2,
                                           style: TextStyle(
@@ -210,12 +197,8 @@ class EffectInfo extends StatelessWidget {
                                                       .size
                                                       .width *
                                                   0.039 /
-                                                  MediaQuery.of(context)
-                                                      .textScaleFactor,
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyText2
-                                                  .color),
+                                                  textScale,
+                                              color: accentTextColor),
                                         ),
                                       ),
                                     ),
@@ -224,19 +207,21 @@ class EffectInfo extends StatelessWidget {
                               ),
                               Container(
                                 margin: EdgeInsets.all(5),
-                                child: FlatButton(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
                                   child: Container(),
                                   onPressed: () {
-                                    // Navigator.of(context).pop();
-                                    homeViewModel.changeItem4(homeViewModel
-                                        .currentEffect.ingredients[index]);
+                                    final ingTitle =
+                                        currentEffect.ingredients[index];
+                                    homeViewModel.changeItem4(ingTitle);
                                     homeViewModel.nulifyCurrentInfo();
                                     homeViewModel.fecharInfos();
-                                    homeViewModel.getInfoI(homeViewModel
-                                        .currentEffect.ingredients[index]);
+                                    homeViewModel.getInfoI(ingTitle);
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(

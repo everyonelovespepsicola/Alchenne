@@ -17,10 +17,10 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<HomeViewModel>(
-          builder: (context) => HomeViewModel(),
+          create: (context) => HomeViewModel(),
         ),
         ChangeNotifierProvider<AllInfo>(
-          builder: (context) => AllInfo(),
+          create: (context) => AllInfo(),
         ),
       ],
       child: MaterialApp(
@@ -31,17 +31,22 @@ class MyApp extends StatelessWidget {
           canvasColor: Color(0xFF262b2f),
           iconTheme: IconThemeData(color: Color(0xFFfddfc0)),
           textTheme: TextTheme(
-            bodyText2: TextStyle(
+            bodyMedium: TextStyle(
               color: Color(0xFFfddfc0),
               fontSize: 20,
             ),
-            headline6: TextStyle(color: Color(0xFFfddfc0)),
+            titleLarge: TextStyle(color: Color(0xFFfddfc0)),
           ),
           inputDecorationTheme: InputDecorationTheme(
             hintStyle: TextStyle(color: Colors.grey[700]),
           ),
-          cursorColor: Color(0xFFfddfc0),
-          accentColor: Color(0xFF262b2f),
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: Color(0xFFfddfc0),
+          ),
+          colorScheme: ColorScheme.dark(
+            primary: Color(0xFF262b2f),
+            secondary: Color(0xFF262b2f),
+          ),
           tooltipTheme: TooltipThemeData(
             textStyle: TextStyle(
               color: Color(0xFFfddfc0),
@@ -56,8 +61,8 @@ class MyApp extends StatelessWidget {
 
 class MyBehavior extends ScrollBehavior {
   @override
-  Widget buildViewportChrome(
-      BuildContext context, Widget child, AxisDirection axisDirection) {
+  Widget buildOverscrollIndicator(
+      BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 }

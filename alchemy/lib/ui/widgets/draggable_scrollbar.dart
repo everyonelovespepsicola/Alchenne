@@ -1,20 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Build the Scroll Thumb and label using the current configuration
-typedef Widget ScrollThumbBuilder(
+typedef ScrollThumbBuilder = Widget Function(
   Color backgroundColor,
   Animation<double> thumbAnimation,
   Animation<double> labelAnimation,
   double height, {
-  Text labelText,
-  BoxConstraints labelConstraints,
+  Text? labelText,
+  BoxConstraints? labelConstraints,
 });
 
 /// Build a Text widget using the current scroll offset
-typedef Text LabelTextBuilder(double offsetY);
+typedef LabelTextBuilder = Text Function(double offsetY);
 
 /// A widget that will display a BoxScrollView with a ScrollThumb that can be dragged
 /// for quick navigation of the BoxScrollView.
@@ -32,7 +31,7 @@ class DraggableScrollbar extends StatefulWidget {
   final Color backgroundColor;
 
   /// The amount of padding that should surround the thumb
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
 
   /// Determines how quickly the scrollbar will animate in and out
   final Duration scrollbarAnimationDuration;
@@ -41,41 +40,39 @@ class DraggableScrollbar extends StatefulWidget {
   final Duration scrollbarTimeToFade;
 
   /// Build a Text widget from the current offset in the BoxScrollView
-  final LabelTextBuilder labelTextBuilder;
+  final LabelTextBuilder? labelTextBuilder;
 
   /// Determines box constraints for Container displaying label
-  final BoxConstraints labelConstraints;
+  final BoxConstraints? labelConstraints;
 
   /// The ScrollController for the BoxScrollView
   final ScrollController controller;
 
-  /// Determines scrollThumb displaying. If you draw own ScrollThumb and it is true you just don't need to use animation parameters in [scrollThumbBuilder]
+  /// Determines scrollThumb displaying.
   final bool alwaysVisibleScrollThumb;
 
   DraggableScrollbar({
-    Key key,
+    Key? key,
     this.alwaysVisibleScrollThumb = false,
-    @required this.heightScrollThumb,
-    @required this.backgroundColor,
-    @required this.scrollThumbBuilder,
-    @required this.child,
-    @required this.controller,
+    required this.heightScrollThumb,
+    required this.backgroundColor,
+    required this.scrollThumbBuilder,
+    required this.child,
+    required this.controller,
     this.padding,
     this.scrollbarAnimationDuration = const Duration(milliseconds: 300),
     this.scrollbarTimeToFade = const Duration(milliseconds: 600),
     this.labelTextBuilder,
     this.labelConstraints,
-  })  : assert(controller != null),
-        assert(scrollThumbBuilder != null),
-        assert(child.scrollDirection == Axis.vertical),
+  })  : assert(child.scrollDirection == Axis.vertical),
         super(key: key);
 
   DraggableScrollbar.rrect({
-    Key key,
-    Key scrollThumbKey,
+    Key? key,
+    Key? scrollThumbKey,
     this.alwaysVisibleScrollThumb = false,
-    @required this.child,
-    @required this.controller,
+    required this.child,
+    required this.controller,
     this.heightScrollThumb = 48.0,
     this.backgroundColor = Colors.white,
     this.padding,
@@ -89,11 +86,11 @@ class DraggableScrollbar extends StatefulWidget {
         super(key: key);
 
   DraggableScrollbar.arrows({
-    Key key,
-    Key scrollThumbKey,
+    Key? key,
+    Key? scrollThumbKey,
     this.alwaysVisibleScrollThumb = false,
-    @required this.child,
-    @required this.controller,
+    required this.child,
+    required this.controller,
     this.heightScrollThumb = 48.0,
     this.backgroundColor = Colors.white,
     this.padding,
@@ -107,11 +104,11 @@ class DraggableScrollbar extends StatefulWidget {
         super(key: key);
 
   DraggableScrollbar.semicircle({
-    Key key,
-    Key scrollThumbKey,
+    Key? key,
+    Key? scrollThumbKey,
     this.alwaysVisibleScrollThumb = false,
-    @required this.child,
-    @required this.controller,
+    required this.child,
+    required this.controller,
     this.heightScrollThumb = 48.0,
     this.backgroundColor = Colors.white,
     this.padding,
@@ -127,14 +124,15 @@ class DraggableScrollbar extends StatefulWidget {
   @override
   _DraggableScrollbarState createState() => _DraggableScrollbarState();
 
-  static buildScrollThumbAndLabel(
-      {@required Widget scrollThumb,
-      @required Color backgroundColor,
-      @required Animation<double> thumbAnimation,
-      @required Animation<double> labelAnimation,
-      @required Text labelText,
-      @required BoxConstraints labelConstraints,
-      @required bool alwaysVisibleScrollThumb}) {
+  static Widget buildScrollThumbAndLabel({
+    required Widget scrollThumb,
+    required Color backgroundColor,
+    required Animation<double> thumbAnimation,
+    required Animation<double> labelAnimation,
+    required Text? labelText,
+    required BoxConstraints? labelConstraints,
+    required bool alwaysVisibleScrollThumb,
+  }) {
     var scrollThumbAndLabel = labelText == null
         ? scrollThumb
         : Row(
@@ -161,14 +159,14 @@ class DraggableScrollbar extends StatefulWidget {
   }
 
   static ScrollThumbBuilder _thumbSemicircleBuilder(
-      double width, Key scrollThumbKey, bool alwaysVisibleScrollThumb) {
+      double width, Key? scrollThumbKey, bool alwaysVisibleScrollThumb) {
     return (
       Color backgroundColor,
       Animation<double> thumbAnimation,
       Animation<double> labelAnimation,
       double height, {
-      Text labelText,
-      BoxConstraints labelConstraints,
+      Text? labelText,
+      BoxConstraints? labelConstraints,
     }) {
       final scrollThumb = CustomPaint(
         key: scrollThumbKey,
@@ -201,14 +199,14 @@ class DraggableScrollbar extends StatefulWidget {
   }
 
   static ScrollThumbBuilder _thumbArrowBuilder(
-      Key scrollThumbKey, bool alwaysVisibleScrollThumb) {
+      Key? scrollThumbKey, bool alwaysVisibleScrollThumb) {
     return (
       Color backgroundColor,
       Animation<double> thumbAnimation,
       Animation<double> labelAnimation,
       double height, {
-      Text labelText,
-      BoxConstraints labelConstraints,
+      Text? labelText,
+      BoxConstraints? labelConstraints,
     }) {
       final scrollThumb = ClipPath(
         child: Container(
@@ -237,14 +235,14 @@ class DraggableScrollbar extends StatefulWidget {
   }
 
   static ScrollThumbBuilder _thumbRRectBuilder(
-      Key scrollThumbKey, bool alwaysVisibleScrollThumb) {
+      Key? scrollThumbKey, bool alwaysVisibleScrollThumb) {
     return (
       Color backgroundColor,
       Animation<double> thumbAnimation,
       Animation<double> labelAnimation,
       double height, {
-      Text labelText,
-      BoxConstraints labelConstraints,
+      Text? labelText,
+      BoxConstraints? labelConstraints,
     }) {
       final scrollThumb = Material(
         elevation: 4.0,
@@ -275,15 +273,15 @@ class ScrollLabel extends StatelessWidget {
   final Color backgroundColor;
   final Text child;
 
-  final BoxConstraints constraints;
+  final BoxConstraints? constraints;
   static const BoxConstraints _defaultConstraints =
       BoxConstraints.tightFor(width: 72.0, height: 28.0);
 
   const ScrollLabel({
-    Key key,
-    @required this.child,
-    @required this.animation,
-    @required this.backgroundColor,
+    Key? key,
+    required this.child,
+    required this.animation,
+    required this.backgroundColor,
     this.constraints = _defaultConstraints,
   }) : super(key: key);
 
@@ -310,15 +308,15 @@ class ScrollLabel extends StatelessWidget {
 
 class _DraggableScrollbarState extends State<DraggableScrollbar>
     with TickerProviderStateMixin {
-  double _barOffset;
-  double _viewOffset;
-  bool _isDragInProcess;
+  late double _barOffset;
+  late double _viewOffset;
+  late bool _isDragInProcess;
 
-  AnimationController _thumbAnimationController;
-  Animation<double> _thumbAnimation;
-  AnimationController _labelAnimationController;
-  Animation<double> _labelAnimation;
-  Timer _fadeoutTimer;
+  late AnimationController _thumbAnimationController;
+  late Animation<double> _thumbAnimation;
+  late AnimationController _labelAnimationController;
+  late Animation<double> _labelAnimation;
+  Timer? _fadeoutTimer;
 
   @override
   void initState() {
@@ -351,35 +349,40 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
   @override
   void dispose() {
     _thumbAnimationController.dispose();
+    _labelAnimationController.dispose();
     _fadeoutTimer?.cancel();
     super.dispose();
   }
 
-  double get barMaxScrollExtent =>
-      context.size.height - widget.heightScrollThumb;
+  double get barMaxScrollExtent {
+    final size = context.size;
+    if (size == null) return 0.0;
+    return (size.height - widget.heightScrollThumb).clamp(0.0, double.infinity);
+  }
 
   double get barMinScrollExtent => 0.0;
 
-  double get viewMaxScrollExtent => widget.controller.position.maxScrollExtent;
+  double get viewMaxScrollExtent =>
+      widget.controller.hasClients ? widget.controller.position.maxScrollExtent : 0.0;
 
-  double get viewMinScrollExtent => widget.controller.position.minScrollExtent;
+  double get viewMinScrollExtent =>
+      widget.controller.hasClients ? widget.controller.position.minScrollExtent : 0.0;
 
   @override
   Widget build(BuildContext context) {
-    Widget labelText;
+    Widget? labelText;
     if (widget.labelTextBuilder != null && _isDragInProcess) {
-      labelText = widget.labelTextBuilder(
+      labelText = widget.labelTextBuilder!(
         _viewOffset + _barOffset + widget.heightScrollThumb / 2,
       );
     }
 
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      //print("LayoutBuilder constraints=$constraints");
-
       return NotificationListener<ScrollNotification>(
         onNotification: (ScrollNotification notification) {
           changePosition(notification);
+          return false;
         },
         child: Stack(
           children: <Widget>[
@@ -400,7 +403,7 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
                   _thumbAnimation,
                   _labelAnimation,
                   widget.heightScrollThumb,
-                  labelText: labelText,
+                  labelText: labelText as Text?,
                   labelConstraints: widget.labelConstraints,
                 ),
               ),
@@ -411,18 +414,16 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
     });
   }
 
-  //scroll bar has received notification that it's view was scrolled
-  //so it should also changes his position
-  //but only if it isn't dragged
-  changePosition(ScrollNotification notification) {
-    if (_isDragInProcess) {
+  void changePosition(ScrollNotification notification) {
+    if (_isDragInProcess || !mounted) {
       return;
     }
 
     setState(() {
       if (notification is ScrollUpdateNotification) {
+        final delta = notification.scrollDelta ?? 0.0;
         _barOffset += getBarDelta(
-          notification.scrollDelta,
+          delta,
           barMaxScrollExtent,
           viewMaxScrollExtent,
         );
@@ -434,9 +435,9 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
           _barOffset = barMaxScrollExtent;
         }
 
-        _viewOffset += notification.scrollDelta;
-        if (_viewOffset < widget.controller.position.minScrollExtent) {
-          _viewOffset = widget.controller.position.minScrollExtent;
+        _viewOffset += delta;
+        if (_viewOffset < viewMinScrollExtent) {
+          _viewOffset = viewMinScrollExtent;
         }
         if (_viewOffset > viewMaxScrollExtent) {
           _viewOffset = viewMaxScrollExtent;
@@ -451,8 +452,10 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
 
         _fadeoutTimer?.cancel();
         _fadeoutTimer = Timer(widget.scrollbarTimeToFade, () {
-          _thumbAnimationController.reverse();
-          _labelAnimationController.reverse();
+          if (mounted) {
+            _thumbAnimationController.reverse();
+            _labelAnimationController.reverse();
+          }
           _fadeoutTimer = null;
         });
       }
@@ -464,6 +467,7 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
     double barMaxScrollExtent,
     double viewMaxScrollExtent,
   ) {
+    if (viewMaxScrollExtent <= 0 || barMaxScrollExtent <= 0) return 0.0;
     return scrollViewDelta * barMaxScrollExtent / viewMaxScrollExtent;
   }
 
@@ -472,6 +476,7 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
     double barMaxScrollExtent,
     double viewMaxScrollExtent,
   ) {
+    if (barMaxScrollExtent <= 0 || viewMaxScrollExtent <= 0) return 0.0;
     return barDelta * viewMaxScrollExtent / barMaxScrollExtent;
   }
 
@@ -484,6 +489,7 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
   }
 
   void _onVerticalDragUpdate(DragUpdateDetails details) {
+    if (!widget.controller.hasClients) return;
     setState(() {
       if (_thumbAnimationController.status != AnimationStatus.forward) {
         _thumbAnimationController.forward();
@@ -502,8 +508,8 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
             details.delta.dy, barMaxScrollExtent, viewMaxScrollExtent);
 
         _viewOffset = widget.controller.position.pixels + viewDelta;
-        if (_viewOffset < widget.controller.position.minScrollExtent) {
-          _viewOffset = widget.controller.position.minScrollExtent;
+        if (_viewOffset < viewMinScrollExtent) {
+          _viewOffset = viewMinScrollExtent;
         }
         if (_viewOffset > viewMaxScrollExtent) {
           _viewOffset = viewMaxScrollExtent;
@@ -515,8 +521,10 @@ class _DraggableScrollbarState extends State<DraggableScrollbar>
 
   void _onVerticalDragEnd(DragEndDetails details) {
     _fadeoutTimer = Timer(widget.scrollbarTimeToFade, () {
-      _thumbAnimationController.reverse();
-      _labelAnimationController.reverse();
+      if (mounted) {
+        _thumbAnimationController.reverse();
+        _labelAnimationController.reverse();
+      }
       _fadeoutTimer = null;
     });
     setState(() {
@@ -561,7 +569,7 @@ class ArrowCustomPainter extends CustomPainter {
   }
 }
 
-///This cut 2 lines in arrow shape
+/// This cut 2 lines in arrow shape
 class ArrowClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -606,16 +614,16 @@ class SlideFadeTransition extends StatelessWidget {
   final Widget child;
 
   const SlideFadeTransition({
-    Key key,
-    @required this.animation,
-    @required this.child,
+    Key? key,
+    required this.animation,
+    required this.child,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: animation,
-      builder: (context, child) => animation.value == 0.0 ? Container() : child,
+      builder: (context, child) => animation.value == 0.0 ? Container() : child!,
       child: SlideTransition(
         position: Tween(
           begin: Offset(0.3, 0.0),

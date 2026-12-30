@@ -1,22 +1,23 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/information/measure.dart';
 import 'package:alchemy/ui/widgets/ingred_info.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class IngredientItem extends StatelessWidget {
   IngredientItem({
-    @required this.index,
-    @required this.bgs,
+    required this.index,
+    required this.bgs,
   });
 
   final int index;
-  final List bgs;
+  final List<dynamic> bgs;
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
     return MeasureSize(
       onChange: (size) {
         homeViewModel.updateContainerHeight(size.height);
@@ -45,7 +46,6 @@ class IngredientItem extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: <Widget>[
                       Expanded(
                         flex: 3,
@@ -76,8 +76,7 @@ class IngredientItem extends StatelessWidget {
                                       fontSize:
                                           MediaQuery.of(context).size.width *
                                               0.045 /
-                                              MediaQuery.of(context)
-                                                  .textScaleFactor,
+                                              textScale,
                                     ),
                                   ),
                                 ],
@@ -95,8 +94,7 @@ class IngredientItem extends StatelessWidget {
                                       fontSize:
                                           MediaQuery.of(context).size.width *
                                               0.045 /
-                                              MediaQuery.of(context)
-                                                  .textScaleFactor,
+                                              textScale,
                                     ),
                                   ),
                                 ],
@@ -114,7 +112,7 @@ class IngredientItem extends StatelessWidget {
                             style: TextStyle(
                               fontSize: MediaQuery.of(context).size.width *
                                   0.044 /
-                                  MediaQuery.of(context).textScaleFactor,
+                                  textScale,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -127,19 +125,22 @@ class IngredientItem extends StatelessWidget {
             ),
             Container(
               margin: EdgeInsets.symmetric(horizontal: 14),
-              child: FlatButton(
-                child: Container(),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(80),
-                    topRight: Radius.circular(80),
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(80),
+                      topRight: Radius.circular(80),
+                    ),
                   ),
                 ),
+                child: Container(),
                 onLongPress: () {
                   if (!homeViewModel.favIngredientes.contains(index)) {
                     showDialog(
                       context: context,
-                      child: AlertDialog(
+                      builder: (context) => AlertDialog(
                         backgroundColor: Color(0xFF262b2f),
                         title: Text("Choose category"),
                         actions: [
@@ -148,13 +149,17 @@ class IngredientItem extends StatelessWidget {
                               alignment: WrapAlignment.start,
                               children: List.generate(
                                 homeViewModel.colors.length,
-                                (color) => RaisedButton(
+                                (color) => ElevatedButton(
                                   onPressed: () {
                                     homeViewModel.updateIFavList(index, color);
                                     Navigator.of(context).pop();
                                   },
-                                  shape: CircleBorder(),
-                                  color: homeViewModel.colors[color],
+                                  style: ElevatedButton.styleFrom(
+                                    shape: CircleBorder(),
+                                    backgroundColor:
+                                        homeViewModel.colors[color],
+                                  ),
+                                  child: SizedBox.shrink(),
                                 ),
                               ),
                             ),

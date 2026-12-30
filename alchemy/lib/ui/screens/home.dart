@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  final List bgs;
+  final List<dynamic> bgs;
   HomeScreen(this.bgs);
 
   @override
@@ -21,25 +21,29 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
 
-    return WillPopScope(
-      onWillPop: () {
-        SystemNavigator.pop();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          SystemNavigator.pop();
+        }
       },
       child: DefaultTabController(
         initialIndex: 0,
         length: 4,
         child: Scaffold(
           appBar: AppBar(
+            backgroundColor: Theme.of(context).primaryColor,
             iconTheme: Theme.of(context).iconTheme,
             centerTitle: true,
             title: Text(
               "Skyrim: Alchenne",
               style: TextStyle(
-                color: Theme.of(context).textTheme.bodyText2.color,
-                fontSize: MediaQuery.of(context).size.height *
-                    0.035 /
-                    MediaQuery.of(context).textScaleFactor,
+                color: accentTextColor,
+                fontSize: MediaQuery.of(context).size.height * 0.035 / textScale,
               ),
             ),
             leading: IconButton(
@@ -64,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               )
             ],
             bottom: TabBar(
-              indicatorColor: Theme.of(context).textTheme.bodyText2.color,
+              indicatorColor: accentTextColor,
               tabs: <Widget>[
                 Tab(
                     child: Padding(

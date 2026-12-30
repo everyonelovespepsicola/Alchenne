@@ -10,24 +10,20 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeViewModel extends BaseViewModel {
-  // List backgrounds = List();
-  // List currentBackground = [0];
-  // bool bgColor = true;
+  List<Ingredientes> ingredientes = [];
+  List<Efeitos> efeitos = [];
+  List<dynamic> ingredientsEffects = [];
 
-  List<Ingredientes> ingredientes = List();
-  List<Efeitos> efeitos = List();
-  List ingredientsEffects = List();
+  List<IngredienteInfo> iInfos = [];
+  List<EfeitoInfo> eInfos = [];
 
-  List<IngredienteInfo> iInfos = List();
-  List<EfeitoInfo> eInfos = List();
+  List<Ingredientes?> potionIngredients = [null, null, null];
+  List<List<dynamic>> possiblePotions = [];
 
-  List<Ingredientes> potionIngredients = List();
-  List possiblePotions = List();
-
-  Ingredientes currentIngredient;
-  Efeitos currentEffect;
-  IngredienteInfo currentIInfo;
-  EfeitoInfo currentEInfo;
+  Ingredientes? currentIngredient;
+  Efeitos? currentEffect;
+  IngredienteInfo? currentIInfo;
+  EfeitoInfo? currentEInfo;
 
   int errorResponse = 0;
 
@@ -37,15 +33,15 @@ class HomeViewModel extends BaseViewModel {
   int currentPositionOnAlphabetScroll4 = -1;
   String alphabetBubble = "";
 
-  bool mostrarBackground;
-  bool mostrarLocations;
+  bool mostrarBackground = false;
+  bool mostrarLocations = false;
 
   GlobalKey sizeC = GlobalKey();
   GlobalKey sizeC2 = GlobalKey();
   GlobalKey sizeC3 = GlobalKey();
   GlobalKey sizeC4 = GlobalKey();
 
-  double heightOfItem;
+  double? heightOfItem;
   bool aux = false;
 
   List<int> favIngredientes = [];
@@ -56,14 +52,14 @@ class HomeViewModel extends BaseViewModel {
     Colors.yellow,
     Colors.green,
     Colors.blue,
-    Colors.blue[900],
+    Colors.blue[900]!,
     Colors.purple,
     Color(0xFFfddfc0),
   ];
   List<int> favEfeitos = [];
   bool currentFav = true;
 
-  List<List> recentes = [];
+  List<List<int>> recentes = [];
 
   HomeViewModel() {
     mostrarBackground = false;
@@ -74,68 +70,22 @@ class HomeViewModel extends BaseViewModel {
     getRecentes();
 
     potionIngredients = [null, null, null];
-
-    // backgrounds = [
-    //   [
-    //     AssetImage("assets/bg/b1_1.jpg"),
-    //     AssetImage("assets/bg/b1_2.jpg"),
-    //     AssetImage("assets/bg/b1_3.jpg"),
-    //     AssetImage("assets/bg/b1_4.jpg"),
-    //     "assets/bg/background1.jpg"
-    //   ],
-    //   [
-    //     AssetImage("assets/bg/b3_1.jpg"),
-    //     AssetImage("assets/bg/b3_2.jpg"),
-    //     AssetImage("assets/bg/b3_3.jpg"),
-    //     AssetImage("assets/bg/b3_4.jpg"),
-    //     "assets/bg/background3.jpg"
-    //   ],
-    //   [
-    //     AssetImage("assets/bg/b4_1.jpg"),
-    //     AssetImage("assets/bg/b4_2.jpg"),
-    //     AssetImage("assets/bg/b4_3.jpg"),
-    //     AssetImage("assets/bg/b4_4.jpg"),
-    //     "assets/bg/background4.jpg"
-    //   ],
-    //   [
-    //     AssetImage("assets/bg/b5_1.jpg"),
-    //     AssetImage("assets/bg/b5_2.jpg"),
-    //     AssetImage("assets/bg/b5_3.jpg"),
-    //     AssetImage("assets/bg/b5_4.jpg"),
-    //     "assets/bg/background5.jpg"
-    //   ],
-    //   [
-    //     AssetImage("assets/bg/b6_1.jpg"),
-    //     AssetImage("assets/bg/b6_2.jpg"),
-    //     AssetImage("assets/bg/b6_3.jpg"),
-    //     AssetImage("assets/bg/b6_4.jpg"),
-    //     "assets/bg/background6.jpg"
-    //   ]
-    // ];
-    // chooseBackground();
   }
 
-  void getIngredients() async {
-    // try {
-    //   var response = await api.getIngredientsFromJson();
-    //   if (response is List<Ingredientes>) {
-    //     ingredientes = response;
-    //     for (var item in ingredientes) {
-    //       ingredientsEffects.add(item);
-    //       ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
-    //     }
-    //   } else if (response is int) {
-    //     errorResponse = -1;
-    //   }
-    // } catch (e) {
-    //   errorResponse = -1;
-    //   throw e;
-    // }
+  /// Maps ingredient effect aliases (e.g. "Paralyze") to the canonical effect title ("Paralysis").
+  String resolveEffectTitle(String title) {
+    if (title == "Paralyze") {
+      return "Paralysis";
+    }
+    return title;
+  }
+
+  void getIngredients() {
     ingredientes = ingredientesFromJson(jsonEncode(AllInfo().ingredientes));
     for (var item in ingredientes) {
       ingredientsEffects.add(item);
-      ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
     }
+    ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
     iInfos = [];
     for (var item in AllInfo().ingredientesInfo) {
       iInfos.add(ingredienteInfoFromJson(json.encode(item)));
@@ -143,22 +93,7 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void getEffects() async {
-    // try {
-    //   var response = await api.getEffectsFromJson();
-    //   if (response is List<Efeitos>) {
-    //     efeitos = response;
-    //     for (var item in efeitos) {
-    //       ingredientsEffects.add(item);
-    //       ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
-    //     }
-    //   } else if (response is int) {
-    //     errorResponse = -1;
-    //   }
-    // } catch (e) {
-    //   errorResponse = -1;
-    //   throw e;
-    // }
+  void getEffects() {
     efeitos = efeitosFromJson(jsonEncode(AllInfo().efeitos));
     eInfos = [];
     for (var item in AllInfo().efeitosInfo) {
@@ -166,8 +101,8 @@ class HomeViewModel extends BaseViewModel {
     }
     for (var item in efeitos) {
       ingredientsEffects.add(item);
-      ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
     }
+    ingredientsEffects.sort((a, b) => a.title.compareTo(b.title));
     notifyListeners();
   }
 
@@ -181,21 +116,11 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void getInfoI(var index) async {
-    // try {
-    //   var response = await api.getURLFromJson(url);
-    //   if (response is IngredienteInfo) {
-    //     currentIInfo = response;
-    //     errorResponse = 0;
-    //   } else if (response is int) {
-    //     errorResponse = -1;
-    //   }
-    // } catch (e) {
-    //   errorResponse = -1;
-    //   throw e;
-    // }
+  void getInfoI(dynamic index) {
     if (index is int) {
-      currentIInfo = iInfos[index];
+      if (index >= 0 && index < iInfos.length) {
+        currentIInfo = iInfos[index];
+      }
     } else {
       for (var i = 0; i < ingredientes.length; i++) {
         if (ingredientes[i].title == index) {
@@ -207,24 +132,15 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void getInfoE(var index) async {
-    // try {
-    //   var response = await api.getURL2FromJson(url);
-    //   if (response is EfeitoInfo) {
-    //     currentEInfo = response;
-    //     errorResponse = 0;
-    //   } else if (response is int) {
-    //     errorResponse = -1;
-    //   }
-    // } catch (e) {
-    //   errorResponse = -1;
-    //   throw e;
-    // }
+  void getInfoE(dynamic index) {
     if (index is int) {
-      currentEInfo = eInfos[index];
-    } else {
+      if (index >= 0 && index < eInfos.length) {
+        currentEInfo = eInfos[index];
+      }
+    } else if (index is String) {
+      final resolved = resolveEffectTitle(index);
       for (var i = 0; i < efeitos.length; i++) {
-        if (efeitos[i].title == index) {
+        if (efeitos[i].title == resolved) {
           currentEInfo = eInfos[i];
           break;
         }
@@ -233,18 +149,9 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  // void chooseBackground() {
-  //   var chosen = new Random();
-  //   int c = 1 + chosen.nextInt(5);
-  //   currentBackground[0] = backgrounds[c - 1];
-  //   if (c == 2 || c == 4) {
-  //     bgColor = false;
-  //   }
-  //   notifyListeners();
-  // }
-
   void refresh() {
     errorResponse = 0;
+    ingredientsEffects.clear();
     getIngredients();
     getEffects();
     notifyListeners();
@@ -261,11 +168,12 @@ class HomeViewModel extends BaseViewModel {
   }
 
   void changeItem3(String title) {
+    final resolved = resolveEffectTitle(title);
     for (var item in efeitos) {
-      if (item.title == title) {
+      if (item.title == resolved) {
         currentEffect = item;
         notifyListeners();
-        break;
+        return;
       }
     }
   }
@@ -275,7 +183,7 @@ class HomeViewModel extends BaseViewModel {
       if (item.title == title) {
         currentIngredient = item;
         notifyListeners();
-        break;
+        return;
       }
     }
   }
@@ -305,12 +213,15 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  returnLi(int index) {
-    for (var i = 0; i < currentIInfo.innerLocations.indexes.length; i++) {
-      if (currentIInfo.innerLocations.indexes[i] == index) {
+  int returnLi(int index) {
+    final info = currentIInfo;
+    if (info == null) return 0;
+    for (var i = 0; i < info.innerLocations.indexes.length; i++) {
+      if (info.innerLocations.indexes[i] == index) {
         return i;
       }
     }
+    return 0;
   }
 
   void changeMostrarBackground() {
@@ -329,7 +240,7 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void updatePotionIngredients(int slot, Ingredientes ingredient) {
+  void updatePotionIngredients(int slot, Ingredientes? ingredient) {
     potionIngredients[slot - 1] = ingredient;
     notifyListeners();
   }
@@ -346,20 +257,23 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void updateIFavList(int index, int color) {
+  void updateIFavList(int index, int? color) {
     if (favIngredientes.contains(index)) {
-      for (var i = 0; i < favIngredientes.length; i++) {
+      for (var i = favIngredientes.length - 1; i >= 0; i--) {
         if (favIngredientes[i] == index) {
-          favIColors.removeAt(i);
+          if (i < favIColors.length) {
+            favIColors.removeAt(i);
+          }
+          favIngredientes.removeAt(i);
         }
       }
-      favIngredientes.remove(index);
-    } else {
+    } else if (color != null) {
       favIngredientes.add(index);
       favIngredientes.sort();
       for (var i = 0; i < favIngredientes.length; i++) {
         if (favIngredientes[i] == index) {
           favIColors.insert(i, color);
+          break;
         }
       }
     }
@@ -380,7 +294,7 @@ class HomeViewModel extends BaseViewModel {
 
   int getColor(int index) {
     for (var i = 0; i < favIngredientes.length; i++) {
-      if (favIngredientes[i] == index) {
+      if (favIngredientes[i] == index && i < favIColors.length) {
         return i;
       }
     }
@@ -388,196 +302,150 @@ class HomeViewModel extends BaseViewModel {
   }
 
   void updatePossiblePotions() {
-    Ingredientes i1 = potionIngredients[0];
-    Ingredientes i2 = potionIngredients[1];
-    Ingredientes i3 = potionIngredients[2];
-    possiblePotions = List();
-    if (i1 != null && i2 != null && i3 != null) {
-      for (var item in efeitos) {
-        if (item.ingredients.contains(i1.title) &&
-            item.ingredients.contains(i2.title) &&
-            item.ingredients.contains(i3.title)) {
-          possiblePotions.add([item, "[1] [2] [3]"]);
-        } else if (item.ingredients.contains(i1.title) &&
-            item.ingredients.contains(i2.title)) {
-          possiblePotions.add([item, "[1] [2]"]);
-        } else if (item.ingredients.contains(i1.title) &&
-            item.ingredients.contains(i3.title)) {
-          possiblePotions.add([item, "[1] [3]"]);
-        } else if (item.ingredients.contains(i2.title) &&
-            item.ingredients.contains(i3.title)) {
-          possiblePotions.add([item, "[2] [3]"]);
+    possiblePotions = [];
+    for (var item in efeitos) {
+      final matchedSlots = <int>[];
+      for (var slotIndex = 0; slotIndex < potionIngredients.length; slotIndex++) {
+        final ing = potionIngredients[slotIndex];
+        if (ing != null && item.ingredients.contains(ing.title)) {
+          matchedSlots.add(slotIndex + 1);
         }
       }
-    } else if (i1 != null && i2 != null) {
-      for (var item in efeitos) {
-        if (item.ingredients.contains(i1.title) &&
-            item.ingredients.contains(i2.title)) {
-          possiblePotions.add([item, "[1] [2]"]);
-        }
+      if (matchedSlots.length >= 2) {
+        possiblePotions.add([item, matchedSlots.map((s) => "[$s]").join(" ")]);
       }
     }
     notifyListeners();
   }
 
-  returnURL(String url) {
-    String aux;
-    String aux2;
-    int aux3 = 0;
-    for (var i = 0; i < url.length; i++) {
-      if (url[i] + url[i + 1] == "i/") {
-        aux = url.substring(i + 2);
-        for (var j = 0; j < aux.length; j++) {
-          if (aux[j] == "_") {
-            aux3 = aux3 + 1;
-          }
-          if (aux[j] == "%") {
-            aux3 = aux3 + 2;
-          }
-        }
-        aux2 = aux
-            .substring(0, (aux.length + aux3) ~/ 2)
-            .replaceAll("_", " ")
-            .replaceAll("%27", "'");
-        aux = url.substring(0, 6) + aux.substring(0, (aux.length + aux3) ~/ 2);
-        return [aux, aux2];
-      }
+  /// Resolves a Markdown link href into an external URL, or null for anchor-only/invalid links.
+  String? resolveExternalUrl(String baseUrl, String? href) {
+    if (href == null) return null;
+    final trimmed = href.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('#')) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
     }
+    if (trimmed.startsWith('/')) {
+      return '$baseUrl$trimmed';
+    }
+    return '$baseUrl/$trimmed';
   }
 
-  getEfeitoImage(String nomeEfeito) {
+  String getEfeitoImage(String nomeEfeito) {
+    final resolved = resolveEffectTitle(nomeEfeito);
     for (var item in efeitos) {
-      if (nomeEfeito == "Paralyze" && item.title == "Paralysis") {
-        return item.icon;
-      }
-      if (item.title == nomeEfeito) {
+      if (item.title == resolved) {
         return item.icon;
       }
     }
+    return efeitos.isNotEmpty ? efeitos.first.icon : "";
   }
 
   List<AryEffect> getIngredientsEffects() {
-    List<AryEffect> temp = List<AryEffect>();
-    temp.add(currentIngredient.primaryEffect);
-    temp.add(currentIngredient.secondaryEffect);
-    temp.add(currentIngredient.tertiaryEffect);
-    temp.add(currentIngredient.quaternaryEffect);
-    return temp;
+    final ing = currentIngredient;
+    if (ing == null) return [];
+    return [
+      ing.primaryEffect,
+      ing.secondaryEffect,
+      ing.tertiaryEffect,
+      ing.quaternaryEffect,
+    ];
   }
 
-  isLetter(String letter, String tab) {
+  bool isLetter(String letter, String tab) {
     if (tab == "ingrediente") {
-      for (var i = 0; i < ingredientes.length; i++) {
-        if (ingredientes[i].title[0] == letter) {
-          return true;
-        }
-      }
-      return false;
+      return ingredientes.any((item) => item.title.startsWith(letter));
     } else if (tab == "efeito") {
-      for (var i = 0; i < efeitos.length; i++) {
-        if (efeitos[i].title[0] == letter) {
-          return true;
-        }
-      }
-      return false;
+      return efeitos.any((item) => item.title.startsWith(letter));
     } else if (tab == "favEfeito") {
-      for (var i = 0; i < favEfeitos.length; i++) {
-        if (efeitos[favEfeitos[i]].title[0] == letter) {
-          return true;
-        }
-      }
-      return false;
+      return favEfeitos.any(
+          (idx) => idx >= 0 && idx < efeitos.length && efeitos[idx].title.startsWith(letter));
     } else if (tab == "favIngrediente") {
-      for (var i = 0; i < favIngredientes.length; i++) {
-        if (ingredientes[favIngredientes[i]].title[0] == letter) {
-          return true;
-        }
-      }
-      return false;
+      return favIngredientes.any((idx) =>
+          idx >= 0 && idx < ingredientes.length && ingredientes[idx].title.startsWith(letter));
     }
+    return false;
   }
 
   void getPosition(int index, String tab, ScrollController c) {
+    if (!c.hasClients) return;
+    final itemHeight = heightOfItem;
+    if (itemHeight == null) return;
+
+    final letter = String.fromCharCode(65 + index);
+    void jumpClamped(int listIndex, void Function(int) updater) {
+      final rawOffset = (listIndex ~/ 2).toDouble() * (itemHeight + 20);
+      final clamped = rawOffset.clamp(0.0, c.position.maxScrollExtent);
+      c.jumpTo(clamped);
+      updater(index);
+      changeBubble(letter);
+    }
+
     if (tab == "ingrediente") {
-      if (String.fromCharCode(65 + index) == "Y") {
+      if (letter == "Y") {
         c.jumpTo(c.position.maxScrollExtent);
         updatePosition(index);
-        changeBubble(String.fromCharCode(65 + index));
+        changeBubble(letter);
       } else {
         for (var i = 0; i < ingredientes.length; i++) {
-          if (ingredientes[i].title[0] == String.fromCharCode(65 + index)) {
-            c.jumpTo((i ~/ 2).toDouble() * (heightOfItem + 20));
-            updatePosition(index);
-            changeBubble(String.fromCharCode(65 + index));
+          if (ingredientes[i].title.startsWith(letter)) {
+            jumpClamped(i, updatePosition);
             break;
           }
         }
       }
     } else if (tab == "efeito") {
       for (var i = 0; i < efeitos.length; i++) {
-        if (efeitos[i].title[0] == String.fromCharCode(65 + index)) {
-          c.jumpTo((i ~/ 2).toDouble() * (heightOfItem + 20));
-          updatePosition2(index);
-          changeBubble(String.fromCharCode(65 + index));
+        if (efeitos[i].title.startsWith(letter)) {
+          jumpClamped(i, updatePosition2);
           break;
         }
       }
     } else if (tab == "favEfeito") {
       for (var i = 0; i < favEfeitos.length; i++) {
-        if (efeitos[favEfeitos[i]].title[0] ==
-            String.fromCharCode(65 + index)) {
-          if (((i ~/ 2).toDouble() * (heightOfItem + 20)) >=
-              c.position.maxScrollExtent) {
-            c.jumpTo(c.position.maxScrollExtent);
-          } else {
-            c.jumpTo((i ~/ 2).toDouble() * (heightOfItem + 20));
-          }
-          updatePosition3(index);
-          changeBubble(String.fromCharCode(65 + index));
+        final effIdx = favEfeitos[i];
+        if (effIdx >= 0 &&
+            effIdx < efeitos.length &&
+            efeitos[effIdx].title.startsWith(letter)) {
+          jumpClamped(i, updatePosition3);
           break;
         }
       }
     } else if (tab == "favIngrediente") {
       for (var i = 0; i < favIngredientes.length; i++) {
-        if (ingredientes[favIngredientes[i]].title[0] ==
-            String.fromCharCode(65 + index)) {
-          if (((i ~/ 2).toDouble() * (heightOfItem + 20)) >=
-              c.position.maxScrollExtent) {
-            c.jumpTo(c.position.maxScrollExtent);
-          } else {
-            c.jumpTo((i ~/ 2).toDouble() * (heightOfItem + 20));
-          }
-          updatePosition4(index);
-          changeBubble(String.fromCharCode(65 + index));
+        final ingIdx = favIngredientes[i];
+        if (ingIdx >= 0 &&
+            ingIdx < ingredientes.length &&
+            ingredientes[ingIdx].title.startsWith(letter)) {
+          jumpClamped(i, updatePosition4);
           break;
         }
       }
     }
   }
 
-  saveFavs(bool choice) async {
-    print("Saving");
+  Future<void> saveFavs(bool choice) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     if (choice) {
       List<String> favI = [];
       List<String> favIC = [];
       for (var i = 0; i < favIngredientes.length; i++) {
         favI.add(favIngredientes[i].toString());
-        favIC.add(favIColors[i].toString());
+        favIC.add((i < favIColors.length ? favIColors[i] : 0).toString());
       }
-      prefs.setStringList('favI', favI);
-      prefs.setStringList('favIC', favIC);
+      await prefs.setStringList('favI', favI);
+      await prefs.setStringList('favIC', favIC);
     } else {
       List<String> favE = [];
       for (var item in favEfeitos) {
         favE.add(item.toString());
       }
-      prefs.setStringList('favE', favE);
+      await prefs.setStringList('favE', favE);
     }
   }
 
-  getFavs() async {
-    print("Getting Info");
+  Future<void> getFavs() async {
     favIngredientes = [];
     favIColors = [];
     favEfeitos = [];
@@ -587,17 +455,26 @@ class HomeViewModel extends BaseViewModel {
     List<String> favE = prefs.getStringList('favE') ?? [];
 
     for (var i = 0; i < favI.length; i++) {
-      favIngredientes.add(int.parse(favI[i]));
-      favIColors.add(int.parse(favIC[i]));
+      final parsedIdx = int.tryParse(favI[i]);
+      if (parsedIdx != null && parsedIdx >= 0 && parsedIdx < ingredientes.length) {
+        favIngredientes.add(parsedIdx);
+        final parsedColor = i < favIC.length ? int.tryParse(favIC[i]) : null;
+        favIColors.add((parsedColor != null && parsedColor >= 0 && parsedColor < colors.length)
+            ? parsedColor
+            : 0);
+      }
     }
     for (var item in favE) {
-      favEfeitos.add(int.parse(item));
+      final parsedIdx = int.tryParse(item);
+      if (parsedIdx != null && parsedIdx >= 0 && parsedIdx < efeitos.length) {
+        favEfeitos.add(parsedIdx);
+      }
     }
 
     notifyListeners();
   }
 
-  void updateRecentes(var item, bool type) {
+  void updateRecentes(dynamic item, bool type) {
     if (item is Ingredientes) {
       for (var i = 0; i < ingredientes.length; i++) {
         if (ingredientes[i] == item) {
@@ -606,7 +483,6 @@ class HomeViewModel extends BaseViewModel {
             if (recentes.length == 10) {
               recentes.removeLast();
             }
-            // print(item.title);
             recentes.insert(0, [i, 0]);
           }
           saveRecentes();
@@ -638,23 +514,32 @@ class HomeViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  saveRecentes() async {
-    print("Saving Recentes");
+  Future<void> saveRecentes() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     List<String> rec = [];
     for (var i = 0; i < recentes.length; i++) {
       rec.add(recentes[i].toString());
     }
-    prefs.setStringList('recentes', rec);
+    await prefs.setStringList('recentes', rec);
   }
 
-  getRecentes() async {
-    print("Getting Recentes");
+  Future<void> getRecentes() async {
     recentes = [];
     SharedPreferences prefs = await SharedPreferences.getInstance();
     List<String> rec = prefs.getStringList('recentes') ?? [];
     for (var i = 0; i < rec.length; i++) {
-      recentes.add(jsonDecode(rec[i]));
+      try {
+        final decoded = jsonDecode(rec[i]);
+        if (decoded is List && decoded.length >= 2) {
+          final idx = (decoded[0] as num).toInt();
+          final kind = (decoded[1] as num).toInt();
+          final valid = (kind == 0 && idx >= 0 && idx < ingredientes.length) ||
+              (kind == 1 && idx >= 0 && idx < efeitos.length);
+          if (valid) {
+            recentes.add([idx, kind]);
+          }
+        }
+      } catch (_) {}
     }
     notifyListeners();
   }

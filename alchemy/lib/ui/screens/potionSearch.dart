@@ -4,16 +4,21 @@ import 'package:provider/provider.dart';
 
 class PotionSearchScreen extends SearchDelegate {
   int slot = 0;
-  PotionSearchScreen({@required this.slot});
+  PotionSearchScreen({required this.slot});
 
+  @override
   ThemeData appBarTheme(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return theme.copyWith(
-      primaryColor: Theme.of(context).primaryColor,
-      primaryIconTheme: Theme.of(context).iconTheme,
-      primaryTextTheme: Theme.of(context).textTheme,
-      cursorColor: Theme.of(context).cursorColor,
-      inputDecorationTheme: Theme.of(context).inputDecorationTheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: theme.primaryColor,
+        iconTheme: theme.iconTheme,
+      ),
+      primaryColor: theme.primaryColor,
+      primaryIconTheme: theme.iconTheme,
+      textTheme: theme.textTheme,
+      textSelectionTheme: theme.textSelectionTheme,
+      inputDecorationTheme: theme.inputDecorationTheme,
     );
   }
 
@@ -47,7 +52,10 @@ class PotionSearchScreen extends SearchDelegate {
   @override
   Widget buildSuggestions(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    List results = [""];
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+
+    List<dynamic> results = [""];
     for (var item in homeViewModel.ingredientes) {
       if (item.title.toUpperCase().contains(query.toUpperCase())) {
         results.add(item);
@@ -70,24 +78,22 @@ class PotionSearchScreen extends SearchDelegate {
                     (results.length - 1).toString() + " results",
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                      fontSize: MediaQuery.of(context).size.width *
-                          0.05 /
-                          MediaQuery.of(context).textScaleFactor,
+                      fontSize:
+                          MediaQuery.of(context).size.width * 0.05 / textScale,
                     ),
                   ),
                 ),
               )
             : i == results.length
                 ? Text("")
-                : FlatButton(
+                : TextButton(
                     child: Text(
                       results[i].title,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyText2.color,
-                        fontSize: MediaQuery.of(context).size.width *
-                            0.05 /
-                            MediaQuery.of(context).textScaleFactor,
+                        color: accentTextColor,
+                        fontSize:
+                            MediaQuery.of(context).size.width * 0.05 / textScale,
                       ),
                     ),
                     onPressed: () {

@@ -7,17 +7,22 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class SearchScreen extends SearchDelegate {
-  final List bgs;
+  final List<dynamic> bgs;
   SearchScreen(this.bgs);
 
+  @override
   ThemeData appBarTheme(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return theme.copyWith(
-      primaryColor: Theme.of(context).primaryColor,
-      primaryIconTheme: Theme.of(context).iconTheme,
-      primaryTextTheme: Theme.of(context).textTheme,
-      cursorColor: Theme.of(context).cursorColor,
-      inputDecorationTheme: Theme.of(context).inputDecorationTheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: theme.primaryColor,
+        iconTheme: theme.iconTheme,
+      ),
+      primaryColor: theme.primaryColor,
+      primaryIconTheme: theme.iconTheme,
+      textTheme: theme.textTheme,
+      textSelectionTheme: theme.textSelectionTheme,
+      inputDecorationTheme: theme.inputDecorationTheme,
     );
   }
 
@@ -51,9 +56,17 @@ class SearchScreen extends SearchDelegate {
   @override
   Widget buildSuggestions(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
-    List results = [""];
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+    final upperQuery = query.toUpperCase();
+
+    List<dynamic> results = [""];
     for (var item in homeViewModel.ingredientsEffects) {
-      if (item.title.toUpperCase().contains(query.toUpperCase())) {
+      final upperTitle = (item.title as String).toUpperCase();
+      final matchesAlias = item is Efeitos &&
+          item.title == "Paralysis" &&
+          ("PARALYZE".contains(upperQuery) || "PARALIZE".contains(upperQuery));
+      if (upperTitle.contains(upperQuery) || matchesAlias) {
         results.add(item);
       }
     }
@@ -63,9 +76,8 @@ class SearchScreen extends SearchDelegate {
                 child: Text(
                   "Search for ingredients and effects",
                   style: TextStyle(
-                    fontSize: MediaQuery.of(context).size.width *
-                        0.05 /
-                        MediaQuery.of(context).textScaleFactor,
+                    fontSize:
+                        MediaQuery.of(context).size.width * 0.05 / textScale,
                   ),
                 ),
               )
@@ -79,15 +91,22 @@ class SearchScreen extends SearchDelegate {
                   ),
                   itemCount: homeViewModel.recentes.length + 1,
                   itemBuilder: (BuildContext context, int i) {
-                    var item;
+                    dynamic item;
                     if (i != 0) {
-                      if (homeViewModel.recentes[i - 1][1] == 0) {
-                        item = homeViewModel
-                            .ingredientes[homeViewModel.recentes[i - 1][0]];
-                      } else if (homeViewModel.recentes[i - 1][1] == 1) {
-                        item = homeViewModel
-                            .efeitos[homeViewModel.recentes[i - 1][0]];
+                      final entry = homeViewModel.recentes[i - 1];
+                      if (entry[1] == 0 &&
+                          entry[0] >= 0 &&
+                          entry[0] < homeViewModel.ingredientes.length) {
+                        item = homeViewModel.ingredientes[entry[0]];
+                      } else if (entry[1] == 1 &&
+                          entry[0] >= 0 &&
+                          entry[0] < homeViewModel.efeitos.length) {
+                        item = homeViewModel.efeitos[entry[0]];
                       }
+                    }
+
+                    if (i != 0 && item == null) {
+                      return SizedBox.shrink();
                     }
 
                     return i == 0
@@ -101,8 +120,10 @@ class SearchScreen extends SearchDelegate {
                                 children: [
                                   Container(
                                     height: 34,
-                                    child: FlatButton(
-                                      padding: EdgeInsets.zero,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                      ),
                                       onPressed: () =>
                                           homeViewModel.clearRecentes(),
                                       child: Text(
@@ -113,8 +134,7 @@ class SearchScreen extends SearchDelegate {
                                                   .size
                                                   .width *
                                               0.05 /
-                                              MediaQuery.of(context)
-                                                  .textScaleFactor,
+                                              textScale,
                                         ),
                                       ),
                                     ),
@@ -126,8 +146,7 @@ class SearchScreen extends SearchDelegate {
                                       fontSize:
                                           MediaQuery.of(context).size.width *
                                               0.05 /
-                                              MediaQuery.of(context)
-                                                  .textScaleFactor,
+                                              textScale,
                                     ),
                                   ),
                                 ],
@@ -137,20 +156,16 @@ class SearchScreen extends SearchDelegate {
                         : Row(
                             children: [
                               Expanded(
-                                child: FlatButton(
+                                child: TextButton(
                                   child: Text(
                                     item.title,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyText2
-                                          .color,
+                                      color: accentTextColor,
                                       fontSize:
                                           MediaQuery.of(context).size.width *
                                               0.05 /
-                                              MediaQuery.of(context)
-                                                  .textScaleFactor,
+                                              textScale,
                                     ),
                                   ),
                                   onPressed: () {
@@ -213,28 +228,26 @@ class SearchScreen extends SearchDelegate {
                           style: TextStyle(
                             fontSize: MediaQuery.of(context).size.width *
                                 0.05 /
-                                MediaQuery.of(context).textScaleFactor,
+                                textScale,
                           ),
                         ),
                       ),
                     )
                   : i == results.length
                       ? Text("")
-                      : FlatButton(
+                      : TextButton(
                           child: Text(
                             results[i].title,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color:
-                                  Theme.of(context).textTheme.bodyText2.color,
+                              color: accentTextColor,
                               fontSize: MediaQuery.of(context).size.width *
                                   0.05 /
-                                  MediaQuery.of(context).textScaleFactor,
+                                  textScale,
                             ),
                           ),
                           onPressed: () {
                             if (results[i] is Ingredientes) {
-                              // print(results[i].title);
                               homeViewModel.changeItem(results[i]);
                               homeViewModel.updateRecentes(results[i], true);
                               homeViewModel.nulifyCurrentInfo();

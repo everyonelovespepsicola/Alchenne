@@ -17,14 +17,14 @@ class Ingredientes {
   String weight;
 
   Ingredientes({
-    this.primaryEffect,
-    this.quaternaryEffect,
-    this.secondaryEffect,
-    this.tertiaryEffect,
-    this.title,
-    this.url,
-    this.value,
-    this.weight,
+    required this.primaryEffect,
+    required this.quaternaryEffect,
+    required this.secondaryEffect,
+    required this.tertiaryEffect,
+    required this.title,
+    required this.url,
+    required this.value,
+    required this.weight,
   });
 
   factory Ingredientes.fromJson(Map<String, dynamic> json) => Ingredientes(
@@ -32,10 +32,10 @@ class Ingredientes {
         quaternaryEffect: AryEffect.fromJson(json["quaternaryEffect"]),
         secondaryEffect: AryEffect.fromJson(json["secondaryEffect"]),
         tertiaryEffect: AryEffect.fromJson(json["tertiaryEffect"]),
-        title: json["title"],
-        url: json["url"],
-        value: json["value"],
-        weight: json["weight"],
+        title: (json["title"] ?? "") as String,
+        url: (json["url"] ?? "") as String,
+        value: (json["value"] ?? "") as String,
+        weight: (json["weight"] ?? "") as String,
       );
 
   Map<String, dynamic> toJson() => {
@@ -55,13 +55,13 @@ class AryEffect {
   String url;
 
   AryEffect({
-    this.title,
-    this.url,
+    required this.title,
+    required this.url,
   });
 
   factory AryEffect.fromJson(Map<String, dynamic> json) => AryEffect(
-        title: json["title"],
-        url: json["url"],
+        title: (json["title"] ?? "") as String,
+        url: (json["url"] ?? "") as String,
       );
 
   Map<String, dynamic> toJson() => {

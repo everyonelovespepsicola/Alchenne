@@ -13,18 +13,19 @@ class IngredienteInfo {
   String titleLocation;
 
   IngredienteInfo({
-    this.background,
-    this.innerLocations,
-    this.locations,
-    this.titleLocation,
+    required this.background,
+    required this.innerLocations,
+    required this.locations,
+    required this.titleLocation,
   });
 
   factory IngredienteInfo.fromJson(Map<String, dynamic> json) =>
       IngredienteInfo(
-        background: json["background"],
+        background: (json["background"] ?? "") as String,
         innerLocations: InnerLocations.fromJson(json["innerLocations"]),
-        locations: List<String>.from(json["locations"].map((x) => x)),
-        titleLocation: json["titleLocation"],
+        locations: List<String>.from(
+            (json["locations"] as List? ?? const []).map((x) => x.toString())),
+        titleLocation: (json["titleLocation"] ?? "") as String,
       );
 
   Map<String, dynamic> toJson() => {
@@ -40,14 +41,16 @@ class InnerLocations {
   List<List<String>> inners;
 
   InnerLocations({
-    this.indexes,
-    this.inners,
+    required this.indexes,
+    required this.inners,
   });
 
   factory InnerLocations.fromJson(Map<String, dynamic> json) => InnerLocations(
-        indexes: List<int>.from(json["indexes"].map((x) => x)),
+        indexes: List<int>.from(
+            (json["indexes"] as List? ?? const []).map((x) => (x as num).toInt())),
         inners: List<List<String>>.from(
-            json["inners"].map((x) => List<String>.from(x.map((x) => x)))),
+            (json["inners"] as List? ?? const []).map((x) =>
+                List<String>.from((x as List).map((e) => e.toString())))),
       );
 
   Map<String, dynamic> toJson() => {

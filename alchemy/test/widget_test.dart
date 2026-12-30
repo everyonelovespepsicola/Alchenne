@@ -1,30 +1,127 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:alchemy/core/view_models/home_view_model.dart';
+import 'package:alchemy/ui/widgets/effect_info.dart';
+import 'package:alchemy/ui/widgets/ingred_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:alchemy/main.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  test('All ingredient effects resolve to valid effects and icons (including Paralyze)', () {
+    final vm = HomeViewModel();
+    expect(vm.ingredientes.length, 111);
+    expect(vm.efeitos.length, 55);
+
+    for (final ing in vm.ingredientes) {
+      final effects = [
+        ing.primaryEffect.title,
+        ing.secondaryEffect.title,
+        ing.tertiaryEffect.title,
+        ing.quaternaryEffect.title,
+      ];
+      for (final effTitle in effects) {
+        vm.currentEffect = null;
+        vm.nulifyCurrentInfo2();
+        vm.changeItem3(effTitle);
+        vm.getInfoE(effTitle);
+
+        expect(vm.currentEffect, isNotNull,
+            reason: 'Effect "$effTitle" on ${ing.title} failed to resolve currentEffect');
+        expect(vm.currentEInfo, isNotNull,
+            reason: 'Effect "$effTitle" on ${ing.title} failed to resolve currentEInfo');
+        expect(vm.getEfeitoImage(effTitle), isNotEmpty);
+      }
+    }
+  });
+
+  test('Potion Maker computes combinations across any 2 or 3 slots', () {
+    final vm = HomeViewModel();
+    final briarHeart = vm.ingredientes.firstWhere((e) => e.title == 'Briar Heart');
+    final canisRoot = vm.ingredientes.firstWhere((e) => e.title == 'Canis Root');
+
+    // Slot 1 + Slot 3 (with Slot 2 empty)
+    vm.updatePotionIngredients(1, briarHeart);
+    vm.updatePotionIngredients(2, null);
+    vm.updatePotionIngredients(3, canisRoot);
+    vm.updatePossiblePotions();
+
+    expect(
+      vm.possiblePotions.any((entry) => entry[0].title == 'Paralysis' && entry[1] == '[1] [3]'),
+      isTrue,
+    );
+
+    // Slot 2 + Slot 3 (with Slot 1 empty)
+    vm.updatePotionIngredients(1, null);
+    vm.updatePotionIngredients(2, briarHeart);
+    vm.updatePotionIngredients(3, canisRoot);
+    vm.updatePossiblePotions();
+
+    expect(
+      vm.possiblePotions.any((entry) => entry[0].title == 'Paralysis' && entry[1] == '[2] [3]'),
+      isTrue,
+    );
+  });
+
+  test('resolveExternalUrl handles anchors, relative wiki paths, and full URLs safely', () {
+    final vm = HomeViewModel();
+    expect(vm.resolveExternalUrl('https://elderscrolls.fandom.com', '#Gallery'), isNull);
+    expect(vm.resolveExternalUrl('https://elderscrolls.fandom.com', null), isNull);
+    expect(
+      vm.resolveExternalUrl('https://elderscrolls.fandom.com', '/wiki/Skyrim'),
+      'https://elderscrolls.fandom.com/wiki/Skyrim',
+    );
+    expect(
+      vm.resolveExternalUrl('https://elderscrolls.fandom.com', 'https://example.com/img.png'),
+      'https://example.com/img.png',
+    );
+  });
+
+  testWidgets('Tapping Paralyze on Briar Heart opens Paralysis EffectInfo without locking up',
+      (WidgetTester tester) async {
+    final vm = HomeViewModel();
+    final briarIndex = vm.ingredientes.indexWhere((e) => e.title == 'Briar Heart');
+    vm.changeItem(vm.ingredientes[briarIndex]);
+    vm.getInfoI(briarIndex);
+
+    final dummyBgs = <dynamic>[
+      const AssetImage('assets/bg/b4_1.jpg'),
+      const AssetImage('assets/bg/b4_2.jpg'),
+      const AssetImage('assets/bg/b4_3.jpg'),
+      const AssetImage('assets/bg/b4_4.jpg'),
+      Container(),
+      true,
+    ];
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<HomeViewModel>.value(
+        value: vm,
+        child: MaterialApp(
+          theme: ThemeData(
+            primaryColor: const Color(0xFF262b2f),
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(color: Color(0xFFfddfc0)),
+            ),
+          ),
+          home: IngredientInfo(dummyBgs),
+        ),
+      ),
+    );
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Briar Heart'), findsOneWidget);
+    expect(find.text('Paralyze'), findsOneWidget);
+
+    await tester.tap(find.text('Paralyze'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EffectInfo), findsOneWidget);
+    expect(find.text('Paralysis'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

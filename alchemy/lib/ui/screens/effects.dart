@@ -6,7 +6,7 @@ import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:provider/provider.dart';
 
 class EffectsTab extends StatefulWidget {
-  final List bgs;
+  final List<dynamic> bgs;
   EffectsTab(this.bgs);
 
   @override
@@ -14,11 +14,19 @@ class EffectsTab extends StatefulWidget {
 }
 
 class _EffectsTabState extends State<EffectsTab> {
-  ScrollController controller = new ScrollController();
+  ScrollController controller = ScrollController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
 
     return Stack(
       children: <Widget>[
@@ -74,7 +82,7 @@ class _EffectsTabState extends State<EffectsTab> {
                         style: TextStyle(
                           fontSize:
                               (MediaQuery.of(context).size.height * 0.0245) /
-                                  MediaQuery.of(context).textScaleFactor,
+                                  textScale,
                         ),
                       ),
                     ),
@@ -88,8 +96,7 @@ class _EffectsTabState extends State<EffectsTab> {
                 Container(
                   width: MediaQuery.of(context).size.width * 0.96,
                   child: DraggableScrollbar.arrows(
-                    backgroundColor:
-                        Theme.of(context).textTheme.bodyText2.color,
+                    backgroundColor: accentTextColor,
                     controller: controller,
                     child: GridView.count(
                       childAspectRatio: 0.99,
@@ -111,7 +118,9 @@ class _EffectsTabState extends State<EffectsTab> {
                   opacity: homeViewModel.alphabetBubble == "" ? 0.0 : 1.0,
                   duration: Duration(seconds: 1),
                   onEnd: () {
-                    homeViewModel.changeBubble("");
+                    if (homeViewModel.alphabetBubble != "") {
+                      homeViewModel.changeBubble("");
+                    }
                   },
                   child: Container(
                     width: MediaQuery.of(context).size.width * 0.2,

@@ -5,12 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class PotionTab extends StatelessWidget {
-  final List bgs;
+  final List<dynamic> bgs;
   PotionTab(this.bgs);
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final cursorColor = Theme.of(context).textSelectionTheme.cursorColor ??
+        Theme.of(context).textTheme.bodyMedium!.color!;
+
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -60,7 +64,7 @@ class PotionTab extends StatelessWidget {
                           style: TextStyle(
                             fontSize: MediaQuery.of(context).size.width *
                                 0.044 /
-                                MediaQuery.of(context).textScaleFactor,
+                                textScale,
                           ),
                         ),
                       ),
@@ -126,7 +130,7 @@ class PotionTab extends StatelessWidget {
                             style: TextStyle(
                               fontSize: MediaQuery.of(context).size.width *
                                   0.044 /
-                                  MediaQuery.of(context).textScaleFactor,
+                                  textScale,
                             ),
                           ),
                         ),
@@ -148,23 +152,27 @@ class PotionTab extends StatelessWidget {
                                       SizedBox(
                                     height: MediaQuery.of(context).size.height *
                                         0.055,
-                                    child: FlatButton(
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                      ),
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: <Widget>[
-                                          Text(
-                                            homeViewModel
-                                                .possiblePotions[i][0].title,
-                                            style: TextStyle(
-                                              color:
-                                                  Theme.of(context).cursorColor,
-                                              fontSize: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.045 /
-                                                  MediaQuery.of(context)
-                                                      .textScaleFactor,
+                                          Flexible(
+                                            child: Text(
+                                              homeViewModel
+                                                  .possiblePotions[i][0].title,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: cursorColor,
+                                                fontSize: MediaQuery.of(context)
+                                                        .size
+                                                        .width *
+                                                    0.045 /
+                                                    textScale,
+                                              ),
                                             ),
                                           ),
                                           Text(
@@ -177,8 +185,7 @@ class PotionTab extends StatelessWidget {
                                                       .size
                                                       .width *
                                                   0.03 /
-                                                  MediaQuery.of(context)
-                                                      .textScaleFactor,
+                                                  textScale,
                                             ),
                                           )
                                         ],
@@ -217,11 +224,14 @@ class PotionTab extends StatelessWidget {
 
 class ChosenIngredientSquare extends StatelessWidget {
   final int slot;
-  ChosenIngredientSquare({@required this.slot});
+  ChosenIngredientSquare({required this.slot});
 
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final ing = homeViewModel.potionIngredients[slot - 1]!;
+
     return Container(
       alignment: Alignment.center,
       width: MediaQuery.of(context).size.width * 0.25,
@@ -239,7 +249,7 @@ class ChosenIngredientSquare extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 5),
               child: Image.asset(
-                "assets/ingredients/${homeViewModel.potionIngredients[slot - 1].title.replaceAll(" ", "")}.png",
+                "assets/ingredients/${ing.title.replaceAll(" ", "")}.png",
               ),
             ),
           ),
@@ -251,16 +261,11 @@ class ChosenIngredientSquare extends StatelessWidget {
               child: Align(
                 alignment: Alignment.center,
                 child: Text(
-                  slot == 1
-                      ? homeViewModel.potionIngredients[0].title
-                      : slot == 2
-                          ? homeViewModel.potionIngredients[1].title
-                          : homeViewModel.potionIngredients[2].title,
+                  ing.title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: MediaQuery.of(context).size.width *
-                        0.0312 /
-                        MediaQuery.of(context).textScaleFactor,
+                    fontSize:
+                        MediaQuery.of(context).size.width * 0.0312 / textScale,
                   ),
                 ),
               ),
@@ -274,7 +279,7 @@ class ChosenIngredientSquare extends StatelessWidget {
 
 class ButtonSquare extends StatelessWidget {
   final int slot;
-  ButtonSquare({@required this.slot});
+  ButtonSquare({required this.slot});
 
   @override
   Widget build(BuildContext context) {
@@ -282,9 +287,11 @@ class ButtonSquare extends StatelessWidget {
     return Stack(
       alignment: Alignment.topRight,
       children: <Widget>[
-        FlatButton(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+        TextButton(
+          style: TextButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
           ),
           child: Container(
             height: MediaQuery.of(context).size.width * 0.25,
@@ -317,10 +324,11 @@ class ButtonSquare extends StatelessWidget {
 
 class IngredientSquare extends StatelessWidget {
   final int slot;
-  IngredientSquare({@required this.slot});
+  IngredientSquare({required this.slot});
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Container(
       alignment: Alignment.center,
       width: MediaQuery.of(context).size.width * 0.25,
@@ -337,9 +345,7 @@ class IngredientSquare extends StatelessWidget {
             "Choose Ingredient",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: MediaQuery.of(context).size.width *
-                  0.042 /
-                  MediaQuery.of(context).textScaleFactor,
+              fontSize: MediaQuery.of(context).size.width * 0.042 / textScale,
             ),
           ),
           SizedBox(height: 5),
@@ -347,9 +353,7 @@ class IngredientSquare extends StatelessWidget {
             slot == 1 || slot == 2 ? "*required" : "*optional",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: MediaQuery.of(context).size.width *
-                  0.03 /
-                  MediaQuery.of(context).textScaleFactor,
+              fontSize: MediaQuery.of(context).size.width * 0.03 / textScale,
               color: Colors.white,
             ),
           ),
@@ -361,10 +365,11 @@ class IngredientSquare extends StatelessWidget {
 
 class TLine extends StatelessWidget {
   final String type;
-  TLine({@required this.type});
+  TLine({required this.type});
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = Theme.of(context).iconTheme.color!;
     return Container(
       height: MediaQuery.of(context).size.height * (type == "1" ? 0.07 : 0.071),
       width: MediaQuery.of(context).size.width * 0.1312,
@@ -372,21 +377,21 @@ class TLine extends StatelessWidget {
         border: type == "1"
             ? Border(
                 left: BorderSide(
-                  color: Theme.of(context).iconTheme.color,
+                  color: iconColor,
                   width: 2,
                 ),
                 top: BorderSide(
-                  color: Theme.of(context).iconTheme.color,
+                  color: iconColor,
                   width: 2,
                 ),
               )
             : Border(
                 right: BorderSide(
-                  color: Theme.of(context).iconTheme.color,
+                  color: iconColor,
                   width: 2,
                 ),
                 top: BorderSide(
-                  color: Theme.of(context).iconTheme.color,
+                  color: iconColor,
                   width: 2,
                 ),
               ),
@@ -397,15 +402,16 @@ class TLine extends StatelessWidget {
 
 class ILine extends StatelessWidget {
   final String type;
-  ILine({@required this.type});
+  ILine({required this.type});
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = Theme.of(context).iconTheme.color!;
     return type == "1"
         ? Container(
             height: 20,
             width: 2,
-            color: Theme.of(context).iconTheme.color,
+            color: iconColor,
           )
         : Container(
             margin:
@@ -419,15 +425,13 @@ class ILine extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(
                       right: BorderSide(
-                        color: type == "3"
-                            ? Colors.transparent
-                            : Theme.of(context).iconTheme.color,
+                        color: type == "3" ? Colors.transparent : iconColor,
                         width: 1,
                       ),
                       top: BorderSide(
                         color: type == "3" || type == "2"
                             ? Colors.transparent
-                            : Theme.of(context).iconTheme.color,
+                            : iconColor,
                         width: 2,
                       ),
                     ),
@@ -439,14 +443,13 @@ class ILine extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(
                         left: BorderSide(
-                            color: type == "3"
-                                ? Colors.transparent
-                                : Theme.of(context).iconTheme.color,
+                            color:
+                                type == "3" ? Colors.transparent : iconColor,
                             width: 1),
                         top: BorderSide(
                             color: type == "3" || type == "4"
                                 ? Colors.transparent
-                                : Theme.of(context).iconTheme.color,
+                                : iconColor,
                             width: 2)),
                   ),
                   width: MediaQuery.of(context).size.width * 0.125,

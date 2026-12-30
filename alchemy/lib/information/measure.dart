@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-typedef void OnWidgetSizeChange(Size size);
+typedef OnWidgetSizeChange = void Function(Size size);
 
 class MeasureSize extends StatefulWidget {
   final Widget child;
   final OnWidgetSizeChange onChange;
 
   const MeasureSize({
-    Key key,
-    @required this.onChange,
-    @required this.child,
+    Key? key,
+    required this.onChange,
+    required this.child,
   }) : super(key: key);
 
   @override
@@ -28,14 +28,14 @@ class _MeasureSizeState extends State<MeasureSize> {
   }
 
   var widgetKey = GlobalKey();
-  var oldSize;
+  Size? oldSize;
 
   void postFrameCallback(_) {
     var context = widgetKey.currentContext;
     if (context == null) return;
 
     var newSize = context.size;
-    if (oldSize == newSize) return;
+    if (newSize == null || oldSize == newSize) return;
 
     oldSize = newSize;
     widget.onChange(newSize);

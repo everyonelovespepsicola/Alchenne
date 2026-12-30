@@ -41,8 +41,12 @@ class InfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final accentTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
+
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).primaryColor,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
@@ -54,7 +58,7 @@ class InfoScreen extends StatelessWidget {
         ),
         title: Text(
           "About",
-          style: TextStyle(color: Theme.of(context).textTheme.bodyText2.color),
+          style: TextStyle(color: accentTextColor),
         ),
       ),
       body: ListView(
@@ -66,9 +70,7 @@ class InfoScreen extends StatelessWidget {
               "Developed by",
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: MediaQuery.of(context).size.width *
-                    0.0485 /
-                    MediaQuery.of(context).textScaleFactor,
+                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
               ),
             ),
           ),
@@ -79,9 +81,7 @@ class InfoScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: MediaQuery.of(context).size.width *
-                    0.0485 /
-                    MediaQuery.of(context).textScaleFactor,
+                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
               ),
             ),
           ),
@@ -91,9 +91,7 @@ class InfoScreen extends StatelessWidget {
               "Alchenne is Powered by",
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: MediaQuery.of(context).size.width *
-                    0.0485 /
-                    MediaQuery.of(context).textScaleFactor,
+                fontSize: MediaQuery.of(context).size.width * 0.0485 / textScale,
               ),
             ),
           ),
@@ -110,24 +108,22 @@ class InfoScreen extends StatelessWidget {
                 child: MarkdownBody(
                   shrinkWrap: true,
                   data: contentsBy[index] + html2md.convert(urls[index]),
-                  onTapLink: (String url) async {
-                    // print(url);
-                    if (await canLaunch(url)) {
-                      await launch(url);
-                    } else {
-                      throw 'Could not launch $url';
+                  onTapLink: (String text, String? href, String title) async {
+                    if (href == null || href.isEmpty) return;
+                    final uri = Uri.tryParse(href);
+                    if (uri != null && await canLaunchUrl(uri)) {
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
                     }
                   },
                   styleSheet: MarkdownStyleSheet(
                     textAlign: WrapAlignment.center,
                     a: TextStyle(
                       color: Colors.blue,
-                      fontSize: MediaQuery.of(context).size.width *
-                          0.0485 /
-                          MediaQuery.of(context).textScaleFactor,
+                      fontSize:
+                          MediaQuery.of(context).size.width * 0.0485 / textScale,
                     ),
                     p: TextStyle(
-                      color: Theme.of(context).textTheme.bodyText2.color,
+                      color: accentTextColor,
                     ),
                   ),
                 ),
