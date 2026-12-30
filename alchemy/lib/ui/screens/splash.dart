@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b1_3.webp"),
       AssetImage("assets/bg/b1_4.webp"),
       "assets/bg/background1.webp",
-      const Alignment(0.0, 0.08),
+      const Alignment(0.0, 0.05),
     ],
     [
       AssetImage("assets/bg/b3_1.webp"),
@@ -37,7 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b3_3.webp"),
       AssetImage("assets/bg/b3_4.webp"),
       "assets/bg/background3.webp",
-      const Alignment(0.0, 0.05),
+      const Alignment(0.0, 0.0),
     ],
     [
       AssetImage("assets/bg/b4_1.jpg"),
@@ -45,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b4_3.jpg"),
       AssetImage("assets/bg/b4_4.jpg"),
       "assets/bg/background4.jpg",
-      const Alignment(0.0, 0.18),
+      const Alignment(0.0, 0.35),
     ],
     [
       AssetImage("assets/bg/b5_1.jpg"),
@@ -53,7 +53,7 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b5_3.jpg"),
       AssetImage("assets/bg/b5_4.jpg"),
       "assets/bg/background5.jpg",
-      const Alignment(0.0, 0.15),
+      const Alignment(0.0, 0.05),
     ],
     [
       AssetImage("assets/bg/b6_1.webp"),
@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
       AssetImage("assets/bg/b6_3.webp"),
       AssetImage("assets/bg/b6_4.webp"),
       "assets/bg/background6.webp",
-      const Alignment(0.0, -0.05),
+      const Alignment(0.0, 0.1),
     ]
   ];
 
