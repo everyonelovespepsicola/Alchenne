@@ -21,16 +21,19 @@ class IngredientInfo extends StatelessWidget {
         return Image.asset(
           "assets/bg/background_khajiit.jpg",
           fit: BoxFit.cover,
+          alignment: const Alignment(0.35, 0.56),
         );
       case "fishing":
         return Image.asset(
           "assets/bg/background_fishing.jpg",
           fit: BoxFit.cover,
+          alignment: const Alignment(0.0, 0.45),
         );
       case "oblivion":
         return Image.asset(
           "assets/bg/background_oblivion.jpg",
           fit: BoxFit.cover,
+          alignment: const Alignment(0.0, 0.35),
         );
       default:
         return bgs[4];
