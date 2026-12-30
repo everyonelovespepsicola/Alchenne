@@ -1,6 +1,6 @@
 import 'package:alchemy/core/view_models/home_view_model.dart';
 import 'package:alchemy/information/all_info_json.dart';
-import 'package:alchemy/ui/screens/splash.dart';
+import 'package:alchemy/ui/screens/home.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +56,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-        home: SplashScreen(),
+        home: HomeScreen(),
       ),
     );
   }

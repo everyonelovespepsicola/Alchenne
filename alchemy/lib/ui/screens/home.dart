@@ -13,14 +13,103 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  final List<dynamic> bgs;
-  HomeScreen(this.bgs);
+  final List<dynamic>? bgs;
+  HomeScreen([this.bgs]);
 
   @override
   _HomeScreenState createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  static final List<List<dynamic>> _themes = [
+    [
+      const AssetImage("assets/bg/b1_1.webp"),
+      const AssetImage("assets/bg/b1_2.webp"),
+      const AssetImage("assets/bg/b1_3.webp"),
+      const AssetImage("assets/bg/b1_4.webp"),
+      "assets/bg/background1.webp",
+      const Alignment(0.0, 0.05),
+    ],
+    [
+      const AssetImage("assets/bg/b3_1.webp"),
+      const AssetImage("assets/bg/b3_2.webp"),
+      const AssetImage("assets/bg/b3_3.webp"),
+      const AssetImage("assets/bg/b3_4.webp"),
+      "assets/bg/background3.webp",
+      const Alignment(0.0, 0.0),
+    ],
+    [
+      const AssetImage("assets/bg/b4_1.jpg"),
+      const AssetImage("assets/bg/b4_2.jpg"),
+      const AssetImage("assets/bg/b4_3.jpg"),
+      const AssetImage("assets/bg/b4_4.jpg"),
+      "assets/bg/background4.jpg",
+      const Alignment(0.0, 0.35),
+    ],
+    [
+      const AssetImage("assets/bg/b5_1.jpg"),
+      const AssetImage("assets/bg/b5_2.jpg"),
+      const AssetImage("assets/bg/b5_3.jpg"),
+      const AssetImage("assets/bg/b5_4.jpg"),
+      "assets/bg/background5.jpg",
+      const Alignment(0.0, 0.05),
+    ],
+    [
+      const AssetImage("assets/bg/b6_1.webp"),
+      const AssetImage("assets/bg/b6_2.webp"),
+      const AssetImage("assets/bg/b6_3.webp"),
+      const AssetImage("assets/bg/b6_4.webp"),
+      "assets/bg/background6.webp",
+      const Alignment(0.0, 0.1),
+    ],
+  ];
+
+  late final List<dynamic> _bgs;
+  Image? _headerImage;
+  bool _precached = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.bgs != null) {
+      _bgs = widget.bgs!;
+    } else {
+      final chosen = _themes[math.Random().nextInt(_themes.length)];
+      _headerImage = Image.asset(
+        chosen[4] as String,
+        fit: BoxFit.cover,
+        alignment: chosen[5] as Alignment,
+      );
+      _bgs = [
+        chosen[0],
+        chosen[1],
+        chosen[2],
+        chosen[3],
+        _headerImage!,
+        true,
+      ];
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached && _headerImage != null) {
+      _precached = true;
+      precacheImage(_headerImage!.image, context);
+      precacheImage(_bgs[0] as ImageProvider, context);
+      precacheImage(_bgs[1] as ImageProvider, context);
+      precacheImage(_bgs[2] as ImageProvider, context);
+      precacheImage(_bgs[3] as ImageProvider, context);
+      precacheImage(
+          const AssetImage("assets/bg/background_khajiit.jpg"), context);
+      precacheImage(
+          const AssetImage("assets/bg/background_fishing.jpg"), context);
+      precacheImage(
+          const AssetImage("assets/bg/background_oblivion.jpg"), context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final homeViewModel = Provider.of<HomeViewModel>(context);
@@ -67,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 iconSize: iconSize,
                 onPressed: () => showSearch(
                   context: context,
-                  delegate: SearchScreen(widget.bgs),
+                  delegate: SearchScreen(_bgs),
                 ),
               )
             ],
@@ -97,10 +186,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ? NeverScrollableScrollPhysics()
                 : AlwaysScrollableScrollPhysics(),
             children: <Widget>[
-              FavouritesTab(widget.bgs),
-              EffectsTab(widget.bgs),
-              IngredientsTab(widget.bgs),
-              PotionTab(widget.bgs)
+              FavouritesTab(_bgs),
+              EffectsTab(_bgs),
+              IngredientsTab(_bgs),
+              PotionTab(_bgs)
             ],
           ),
         ),
