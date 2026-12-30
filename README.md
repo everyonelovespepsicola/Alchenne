@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://everyonelovespepsicola.github.io/Alchenne/">
+    <img src="https://img.shields.io/badge/Launch%20Web%20App-GitHub%20Pages-262b2f?style=for-the-badge&logo=googlechrome&logoColor=fddfc0" alt="Launch Alchenne Web App on GitHub Pages">
+  </a>
+</p>
+
 <p align="center"><img src="alchemy/assets/logo.png" width="200"></p>
 <h1 align="center">Skyrim:Alchenne</h1>
 
